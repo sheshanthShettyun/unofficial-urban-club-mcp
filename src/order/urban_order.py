@@ -2,14 +2,15 @@
 
 Holds the shared page and cross-service state. Each domain service is created
 once here and exposed through thin delegates, so callers (MCP tools, tests)
-never touch the services directly. Cart and checkout services attach in
-Tasks 10-12.
+never touch the services directly. The checkout service attaches in Tasks
+11-12.
 """
 
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from .services.cart import CartService
 from .services.options import OptionsService
 from .services.service_select import ServiceSelectService
 
@@ -29,6 +30,7 @@ class UrbanOrder:
         # (e.g. the cart service uses `options` through its manager).
         self.service_select = ServiceSelectService(page, self)
         self.options = OptionsService(page, self)
+        self.cart = CartService(page, self)
 
     # -- Delegates ---------------------------------------------------------
 
@@ -43,3 +45,21 @@ class UrbanOrder:
 
     async def select_options(self, options: dict[str, str]) -> str:
         return await self.options.select_options(options)
+
+    async def add_to_cart(
+        self,
+        service_url: str,
+        package: str | None = None,
+        options: dict[str, str] | None = None,
+        quantity: int = 1,
+    ) -> str:
+        return await self.cart.add_to_cart(service_url, package, options, quantity)
+
+    async def remove_from_cart(self, item_name: str, quantity: int = 1) -> str:
+        return await self.cart.remove_from_cart(item_name, quantity)
+
+    async def get_cart_items(self) -> str:
+        return await self.cart.get_cart_items()
+
+    async def clear_cart(self) -> str:
+        return await self.cart.clear_cart()
