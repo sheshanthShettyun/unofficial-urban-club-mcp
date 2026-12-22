@@ -8,6 +8,9 @@ yields one clear message instead of a Playwright traceback.
 
 from __future__ import annotations
 
+import asyncio
+import time
+
 from mcp.server.mcpserver import MCPServer
 
 from . import config
@@ -20,6 +23,12 @@ from .utils.text import capture_stdout
 mcp = MCPServer("urbancompany-mcp")
 
 SESSION_EXPIRED = "Session expired – run login (HEADLESS=false) to sign in again."
+
+# The default login flow is the user typing the OTP in the visible browser, so
+# the login tool polls for the completed login and saves the session when it
+# lands. This is bounded waiting inside one tool call – no background task.
+LOGIN_TIMEOUT_SECONDS = 300
+LOGIN_POLL_SECONDS = 2
 
 
 class UrbanCompanyContext:
@@ -131,6 +140,24 @@ async def _order() -> UrbanOrder | str:
     return ctx.order
 
 
+async def _persist_login() -> bool:
+    """Poll (bounded) for a completed browser login, saving the session on success.
+
+    Returns True when the session was logged in and saved, False when the
+    window elapsed without a login.
+    """
+    if ctx.auth is None:
+        return False
+    deadline = time.monotonic() + LOGIN_TIMEOUT_SECONDS
+    while True:
+        if await ctx.auth.is_logged_in():
+            await ctx.auth.save_session()
+            return True
+        if time.monotonic() >= deadline:
+            return False
+        await asyncio.sleep(LOGIN_POLL_SECONDS)
+
+
 # -- Auth tools -------------------------------------------------------------
 
 
@@ -140,6 +167,10 @@ async def check_login() -> str:
     with capture_stdout() as out:
         await ctx.ensure_started()
         logged_in = ctx.auth is not None and await ctx.auth.is_logged_in()
+        if logged_in and ctx.auth is not None:
+            # The user may have finished the OTP in the browser after login
+            # returned; persist that session so the next run reuses it.
+            await ctx.auth.save_session()
     if logged_in:
         return _lines(out.getvalue(), "Logged in to Urban Company.")
     return _lines(out.getvalue(), "Not logged in – run login with HEADLESS=false.")
@@ -148,14 +179,25 @@ async def check_login() -> str:
 @mcp.tool()
 async def login(phone_number: str) -> str:
     """Start the phone-number login flow in a visible (HEADLESS=false) browser."""
+    auth_missing = False
     with capture_stdout() as out:
         await ctx.ensure_started()
-        result = (
-            await ctx.auth.login(phone_number)
-            if ctx.auth is not None
-            else "Auth service unavailable."
-        )
-    return _lines(out.getvalue(), result)
+        if ctx.auth is None:
+            auth_missing = True
+            result = "Auth service unavailable."
+            saved = False
+        else:
+            result = await ctx.auth.login(phone_number)
+            saved = await _persist_login()
+    if saved:
+        return _lines(out.getvalue(), result, "Login successful. Session saved.")
+    if auth_missing:
+        return _lines(out.getvalue(), result)
+    return _lines(
+        out.getvalue(),
+        result,
+        "Session not saved yet: finish the OTP in the browser, then call check_login.",
+    )
 
 
 @mcp.tool()

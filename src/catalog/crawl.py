@@ -22,6 +22,8 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 from urllib.parse import urlparse
 
+from dotenv import load_dotenv
+
 from .. import config
 from .extract import EXTRACT_JS, ExtractedPage, classify, normalize, same_city
 from .models import Catalog, Category, OptionGroup, Package, Service, slug_id
@@ -251,6 +253,7 @@ async def main() -> None:
     """Crawl one city's catalog in Chromium, write it, and print a summary."""
     from playwright.async_api import async_playwright
 
+    load_dotenv()
     args = parse_args(sys.argv[1:])
     output = args.output or config.catalog_path(args.city)
     session = config.session_path()

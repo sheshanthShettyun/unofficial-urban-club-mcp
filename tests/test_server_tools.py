@@ -43,6 +43,29 @@ class LoggedInAuth(FakeAuth):
         return True
 
 
+class LoginAuth(FakeAuth):
+    """Fake auth whose browser login completes after a number of polls."""
+
+    def __init__(self, polls_until_logged_in: int | None):
+        self.polls_until_logged_in = polls_until_logged_in
+        self.polls = 0
+        self.saved = 0
+        self.login_calls: list[str] = []
+
+    async def login(self, phone_number: str) -> str:
+        self.login_calls.append(phone_number)
+        return "OTP requested."
+
+    async def is_logged_in(self):
+        self.polls += 1
+        if self.polls_until_logged_in is None:
+            return False
+        return self.polls > self.polls_until_logged_in
+
+    async def save_session(self) -> None:
+        self.saved += 1
+
+
 def test_server_exposes_expected_tools():
     names = {t.name for t in asyncio.run(server.mcp.list_tools())}
     assert EXPECTED <= names
@@ -69,6 +92,43 @@ def test_initial_catalog_city_honors_uc_city(monkeypatch):
     # environment at first use, after .env has been loaded.
     monkeypatch.setenv("UC_CITY", "mumbai")
     assert server.ctx.catalog_city == "mumbai"
+
+
+def test_login_tool_persists_session_after_browser_login(monkeypatch):
+    # The default flow is the user typing the OTP in the visible browser: the
+    # tool must notice the completed login and save the session itself.
+    monkeypatch.setattr(server, "LOGIN_TIMEOUT_SECONDS", 1)
+    monkeypatch.setattr(server, "LOGIN_POLL_SECONDS", 0)
+    auth = LoginAuth(polls_until_logged_in=1)
+    server.ctx.auth = auth
+
+    out = asyncio.run(server.login("9000000000"))
+
+    assert auth.login_calls == ["9000000000"]
+    assert auth.saved == 1
+    assert "Session saved" in out
+
+
+def test_login_tool_does_not_save_when_login_never_completes(monkeypatch):
+    monkeypatch.setattr(server, "LOGIN_TIMEOUT_SECONDS", 0)
+    monkeypatch.setattr(server, "LOGIN_POLL_SECONDS", 0)
+    auth = LoginAuth(polls_until_logged_in=None)
+    server.ctx.auth = auth
+
+    out = asyncio.run(server.login("9000000000"))
+
+    assert auth.saved == 0
+    assert "not saved" in out.lower()
+
+
+def test_check_login_saves_session_for_a_completed_browser_login():
+    auth = LoginAuth(polls_until_logged_in=0)
+    server.ctx.auth = auth
+
+    out = asyncio.run(server.check_login())
+
+    assert auth.saved == 1
+    assert "Logged in" in out
 
 
 def test_browser_tool_reports_expired_session():

@@ -405,12 +405,21 @@ class CheckoutService(BaseService):
         lines: list[str] = []
         await self._close_overlays()
         cart = self.manager.cart if self.manager is not None else None
-        if cart is None:
-            lines.append("Cart service unavailable; could not clear the cart.")
-        else:
-            lines.append(await cart.clear_cart())
-            lines.append(f"Leftovers: {await cart.get_cart_items()}")
-        await self._close_overlays()
+        try:
+            if cart is None:
+                lines.append("Cart service unavailable; could not clear the cart.")
+            else:
+                lines.append(await cart.clear_cart())
+        except Exception as exc:
+            lines.append(f"Clearing the cart failed: {exc}")
+        finally:
+            # Always close the dialogs, even when clearing the cart blew up.
+            await self._close_overlays()
+        if cart is not None:
+            try:
+                lines.append(f"Leftovers: {await cart.get_cart_items()}")
+            except Exception as exc:
+                lines.append(f"Reading leftovers failed: {exc}")
         return "\n".join(lines)
 
     def _save_qr(self, parsed: dict) -> dict:

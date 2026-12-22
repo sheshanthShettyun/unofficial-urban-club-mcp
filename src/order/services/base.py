@@ -38,20 +38,30 @@ class BaseService:
         self.manager = manager
 
     async def _dismiss_overlays(self) -> None:
-        """Dismiss any popups, modals, or overlays that may block interaction."""
-        try:
-            for selector in [
-                "button[aria-label='close']",
-                "div[class*='Modal'] button",
-                "div[class*='Overlay'] button",
-                "button:has-text('✕')",
-                "button:has-text('×')",
-            ]:
-                if await self.page.is_visible(selector):
-                    await self.page.click(selector, timeout=2000)
-                    await self.page.wait_for_timeout(300)
-        except Exception:
-            pass
+        """Dismiss popups using close-only controls, through the payment guard.
+
+        Only close affordances are targeted: a generic "first button of any
+        Modal/Overlay" can be the final pay control (possibly an icon button
+        with no text for the guard to inspect), so those selectors are
+        deliberately absent. Every click goes through `_safe_click`, which
+        raises `UnsafeClickError` before touching a payment control.
+        """
+        for selector in [
+            "button[aria-label='close']",
+            "button[aria-label='Close']",
+            "button:has-text('✕')",
+            "button:has-text('×')",
+        ]:
+            try:
+                locator = self.page.locator(selector).first
+                if not await locator.count() or not await locator.is_visible():
+                    continue
+            except Exception:
+                continue
+            await self._safe_click(
+                locator, f"overlay close control {selector!r}", timeout=2000
+            )
+            await self.page.wait_for_timeout(300)
 
     async def _safe_click(
         self, locator, description: str = "element", timeout: int = 10000
