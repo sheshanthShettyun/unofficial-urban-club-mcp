@@ -1,6 +1,6 @@
 import asyncio
 from pathlib import Path
-from src.auth.service import UrbanAuth, redact
+from src.auth.service import UrbanAuth, is_heavy_asset, redact
 
 
 class StubPage:
@@ -17,6 +17,13 @@ class StubPage:
 
 def test_redact_masks_six_digit_codes():
     assert redact("Entered OTP 123456 ok") == "Entered OTP ****** ok"
+
+
+def test_is_heavy_asset():
+    assert is_heavy_asset("image")
+    assert is_heavy_asset("font")
+    assert not is_heavy_asset("document")
+    assert not is_heavy_asset("script")
 
 
 def test_is_logged_in_true_from_localstorage_probe():

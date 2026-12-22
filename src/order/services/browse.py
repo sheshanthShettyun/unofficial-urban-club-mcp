@@ -32,13 +32,18 @@ OPEN_SEARCH_JS = f"""
 SEARCH_JS = """
 async (query) => {
   const input = document.querySelector('input[placeholder="Look for services"]');
-  if (!input) return [];
+  if (!input) return false;
   const setter = Object.getOwnPropertyDescriptor(
     window.HTMLInputElement.prototype, 'value'
   ).set;
   setter.call(input, query);
   input.dispatchEvent(new Event('input', { bubbles: true }));
-  await new Promise(r => setTimeout(r, 2500));
+  return true;
+}
+"""
+
+COLLECT_RESULTS_JS = """
+() => {
   const seen = new Set();
   const out = [];
   for (const el of document.querySelectorAll('[role="button"], a[href]')) {
@@ -109,10 +114,14 @@ class BrowseService(BaseService):
         await self.page.wait_for_selector(
             f'input[placeholder="{SEARCH_INPUT_PLACEHOLDER}"]', timeout=10000
         )
-        raw = await self.page.evaluate(SEARCH_JS, query)
+        await self.page.evaluate(SEARCH_JS, query)
+        # Wait for real result anchors instead of a fixed sleep.
+        await self.page.wait_for_selector('a[href*="-"]', timeout=10000)
+        raw = await self.page.evaluate(COLLECT_RESULTS_JS)
         return parse_hits(raw)
 
     async def read_service_page(self, url: str) -> dict:
         await self.page.goto(url, wait_until="domcontentloaded", timeout=60000)
-        await self.page.wait_for_timeout(3000)
+        # Wait for the interactive shell instead of a fixed sleep.
+        await self.page.wait_for_selector('[role="button"]', timeout=15000)
         return await self.page.evaluate(SERVICE_PAGE_JS)

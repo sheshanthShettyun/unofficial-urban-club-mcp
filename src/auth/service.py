@@ -19,6 +19,21 @@ HOME_URL = "https://www.urbancompany.com/"
 # Standalone runs of 4-8 digits are OTPs (or OTP-sized codes); mask them.
 _DIGIT_RUN = re.compile(r"(?<!\d)\d{4,8}(?!\d)")
 
+HEAVY_ASSET_TYPES = frozenset({"image", "media", "font"})
+
+
+def is_heavy_asset(resource_type: str) -> bool:
+    """True for resource types the text-driven logic never needs."""
+    return resource_type in HEAVY_ASSET_TYPES
+
+
+async def _block_heavy_assets(route) -> None:
+    if is_heavy_asset(route.request.resource_type):
+        await route.abort()
+    else:
+        await route.continue_()
+
+
 
 def redact(text: str) -> str:
     """Mask standalone 4-8 digit sequences (OTPs) in captured output."""
@@ -51,6 +66,9 @@ class UrbanAuth:
             self.context = await self.browser.new_context()
 
         self.page = await self.context.new_page()
+        if self.headless:
+            # The logic is text-driven; images/media/fonts only cost time.
+            await self.page.route("**/*", _block_heavy_assets)
         try:
             await self.page.goto(
                 HOME_URL, timeout=60000, wait_until="domcontentloaded"
