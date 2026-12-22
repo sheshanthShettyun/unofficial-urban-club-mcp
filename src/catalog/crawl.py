@@ -7,20 +7,27 @@ one.
 
 from __future__ import annotations
 
+import argparse
 import asyncio
 import json
 import os
 import re
+import sys
 import tempfile
 from collections import deque
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import TYPE_CHECKING
 from urllib.parse import urlparse
 
-from .extract import ExtractedPage, classify, normalize, same_city
+from .. import config
+from .extract import EXTRACT_JS, ExtractedPage, classify, normalize, same_city
 from .models import Catalog, Category, OptionGroup, Package, Service, slug_id
+
+if TYPE_CHECKING:
+    from playwright.async_api import Page
 
 Fetch = Callable[[str], Awaitable[dict]]
 """Return the ``EXTRACT_JS``-shaped raw dict for a URL."""
@@ -196,3 +203,90 @@ def write_catalog(catalog: Catalog, path: Path) -> None:
     except BaseException:
         Path(tmp_name).unlink(missing_ok=True)
         raise
+
+
+BASE_URL = "https://www.urbancompany.com"
+DEPTH_CHOICES = ("tree", "packages", "variants")
+DELAY = 1.0
+"""Seconds between fetches: roughly one request per second, staying polite."""
+
+
+def parse_args(argv: list[str]) -> argparse.Namespace:
+    """Parse the crawler's command-line arguments."""
+    parser = argparse.ArgumentParser(
+        prog="crawl", description="Crawl the Urban Company catalog for one city."
+    )
+    parser.add_argument(
+        "--city", default=config.city(), help="city slug (default: %(default)s)"
+    )
+    parser.add_argument(
+        "--depth",
+        choices=DEPTH_CHOICES,
+        default="tree",
+        help="how much detail to record (default: %(default)s)",
+    )
+    parser.add_argument(
+        "--max-pages", type=int, default=500, help="page budget (default: %(default)s)"
+    )
+    parser.add_argument(
+        "--output",
+        type=Path,
+        default=None,
+        help="catalog file to write (default: <catalog dir>/<city>.json)",
+    )
+    return parser.parse_args(argv)
+
+
+def make_fetch(page: Page) -> Fetch:
+    """Return a `Fetch` that navigates `page` and runs `EXTRACT_JS` on it."""
+
+    async def fetch(url: str) -> dict:
+        await page.goto(url, wait_until="domcontentloaded", timeout=60000)
+        return await page.evaluate(EXTRACT_JS)
+
+    return fetch
+
+
+async def main() -> None:
+    """Crawl one city's catalog in Chromium, write it, and print a summary."""
+    from playwright.async_api import async_playwright
+
+    args = parse_args(sys.argv[1:])
+    output = args.output or config.catalog_path(args.city)
+    session = config.session_path()
+    pages = 0
+
+    async with async_playwright() as playwright:
+        browser = await playwright.chromium.launch(headless=config.headless())
+        try:
+            context = await browser.new_context(
+                storage_state=str(session) if session.exists() else None
+            )
+            page = await context.new_page()
+            fetch = make_fetch(page)
+
+            async def counting_fetch(url: str) -> dict:
+                nonlocal pages
+                pages += 1
+                return await fetch(url)
+
+            catalog = await Crawler(
+                counting_fetch,
+                city=args.city,
+                depth=args.depth,
+                delay=DELAY,
+                max_pages=args.max_pages,
+            ).crawl(f"{BASE_URL}/{args.city}")
+        finally:
+            await browser.close()
+
+    write_catalog(catalog, output)
+    services = sum(len(category.services) for category in catalog.categories)
+    print(
+        f"Crawled {pages} pages, found {services} services in "
+        f"{len(catalog.categories)} categories -> {output}"
+    )
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
