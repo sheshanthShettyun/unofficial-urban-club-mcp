@@ -1,4 +1,4 @@
-from src.order.services.browse import BrowseHit, as_uc_url, parse_hits
+from src.order.services.browse import as_uc_url, new_texts
 
 
 def test_as_uc_url_forms():
@@ -8,11 +8,5 @@ def test_as_uc_url_forms():
     assert as_uc_url("pune-fan-repair") == full
 
 
-def test_parse_hits_dedupes_and_drops_entries_without_url():
-    raw = [
-        {"text": "Fan repair", "href": "https://x/pune-fan"},
-        {"text": "Fan repair", "href": "https://x/pune-fan"},
-        {"text": "Add | Fan repair | ₹149", "href": None},
-        {"text": "", "href": "https://x/y"},
-    ]
-    assert parse_hits(raw) == [BrowseHit(name="Fan repair", url="https://x/pune-fan")]
+def test_new_texts_returns_only_appeared_texts():
+    assert new_texts({"a", "b"}, ["b", "c", "d"]) == ["c", "d"]

@@ -225,7 +225,10 @@ async def _live_search_text(query: str) -> str:
         hits = await order.search_live(query)
     if not hits:
         return _lines(out.getvalue(), f"No live results for {query!r}.")
-    lines = [f"[{i}] {hit.name}\n    {hit.url}" for i, hit in enumerate(hits)]
+    lines = [
+        f"[{i}] {hit.name}" + (f"\n    {hit.url}" if hit.url else "")
+        for i, hit in enumerate(hits)
+    ]
     return _lines(out.getvalue(), *lines)
 
 
@@ -237,18 +240,24 @@ async def search_services(query: str) -> str:
 
 @mcp.tool()
 async def get_service_options(service: str) -> str:
-    """Open a service URL (from search results) and read its tabs, packages, prices and options."""
-    url = as_uc_url(service)
+    """Read a service's packages and options: pass a URL from search results, or the name of a search-result card."""
     with capture_stdout() as out:
         order = await _order()
         if isinstance(order, str):
             return order
-        data = await order.read_service_page(url)
-    return _lines(
-        out.getvalue(),
-        f"Service page: {data.get('title', '')} ({url})",
-        data.get("text", ""),
-    )
+        if service.startswith("http") or service.startswith("/"):
+            url = as_uc_url(service)
+            data = await order.read_service_page(url)
+            result = _lines(
+                f"Service page: {data.get('title', '')} ({url})", data.get("text", "")
+            )
+        else:
+            data = await order.open_result(service)
+            result = _lines(
+                f"Opened result: {service} ({data.get('url', '')})",
+                data.get("sheet", "") or "No options sheet detected.",
+            )
+    return _lines(out.getvalue(), result)
 
 
 @mcp.tool()

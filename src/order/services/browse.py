@@ -42,17 +42,40 @@ async (query) => {
 }
 """
 
-COLLECT_RESULTS_JS = """
+COLLECT_TEXTS_JS = """
 () => {
-  const seen = new Set();
-  const out = [];
+  const texts = [];
   for (const el of document.querySelectorAll('[role="button"], a[href]')) {
     const text = (el.innerText || '').trim().replace(/\\n+/g, ' | ');
-    if (!text || seen.has(text)) continue;
-    seen.add(text);
-    out.push({ text: text.slice(0, 200), href: el.href || null });
+    if (text) texts.push(text.slice(0, 200));
   }
-  return out.slice(0, 40);
+  return texts;
+}
+"""
+
+OPEN_RESULT_JS = """
+async (name) => {
+  const target = name.toLowerCase();
+  const cards = [...document.querySelectorAll('[role="button"]')]
+    .filter(el => (el.innerText || '').toLowerCase().includes(target))
+    .sort((a, b) => a.innerText.length - b.innerText.length);
+  const card = cards[0];
+  if (!card) return false;
+  card.click();
+  return true;
+}
+"""
+
+SHEET_TEXT_JS = """
+(name) => {
+  const target = name.toLowerCase();
+  const holders = [...document.querySelectorAll('div')]
+    .filter(d => {
+      const t = (d.innerText || '').toLowerCase();
+      return t.includes(target) && t.includes('₹') && t.includes('add') && t.length < 2000;
+    })
+    .sort((a, b) => a.innerText.length - b.innerText.length);
+  return holders[0] ? holders[0].innerText.slice(0, 800) : '';
 }
 """
 
@@ -91,34 +114,54 @@ def as_uc_url(service: str) -> str:
     return f"{BASE_URL}/{service.lstrip('/')}"
 
 
-def parse_hits(raw: list[dict]) -> list[BrowseHit]:
-    """Keep entries that carry both text and a URL, deduped by name."""
-    hits: list[BrowseHit] = []
-    seen: set[str] = set()
-    for item in raw:
-        name = (item.get("text") or "").strip()
-        url = item.get("href") or ""
-        if not name or not url or name in seen:
-            continue
-        seen.add(name)
-        hits.append(BrowseHit(name=name, url=url))
-    return hits
+def new_texts(before: set[str], now: list[str]) -> list[str]:
+    """Texts that appeared since `before` (the overlay's own result cards)."""
+    return [text for text in now if text not in before]
 
 
 class BrowseService(BaseService):
     """Drives the live site: site search and service-page reading."""
 
     async def search(self, query: str) -> list[BrowseHit]:
+        input_selector = f'input[placeholder="{SEARCH_INPUT_PLACEHOLDER}"]'
+        if not self.page.url.startswith(BASE_URL):
+            await self.page.goto(BASE_URL, wait_until="domcontentloaded", timeout=60000)
+        await self.page.wait_for_selector(f"text={SEARCH_BAR_TEXT}", timeout=15000)
         await self._dismiss_overlays()
-        await self.page.evaluate(OPEN_SEARCH_JS)
-        await self.page.wait_for_selector(
-            f'input[placeholder="{SEARCH_INPUT_PLACEHOLDER}"]', timeout=10000
-        )
-        await self.page.evaluate(SEARCH_JS, query)
-        # Wait for real result anchors instead of a fixed sleep.
-        await self.page.wait_for_selector('a[href*="-"]', timeout=10000)
-        raw = await self.page.evaluate(COLLECT_RESULTS_JS)
-        return parse_hits(raw)
+        # The bar exists before hydration attaches its handler: click, and
+        # retry once if the search input does not appear.
+        for attempt in range(2):
+            await self.page.evaluate(OPEN_SEARCH_JS)
+            try:
+                await self.page.wait_for_selector(input_selector, timeout=5000)
+                break
+            except Exception:
+                if attempt == 1:
+                    raise
+        token = (query.split() or [query])[0].lower()
+        before = set(await self.page.evaluate(COLLECT_TEXTS_JS))
+        # The overlay can appear before its result handler is wired: retype
+        # and re-collect, bounded to ~9s, then return what we have.
+        for _attempt in range(3):
+            await self.page.evaluate(SEARCH_JS, query)
+            for _ in range(6):
+                now = await self.page.evaluate(COLLECT_TEXTS_JS)
+                matching = [
+                    text for text in new_texts(before, now) if token in text.lower()
+                ]
+                if matching:
+                    return [BrowseHit(name=text, url="") for text in matching]
+                await self.page.wait_for_timeout(500)
+        return []
+
+    async def open_result(self, name: str) -> dict:
+        """Click the search result containing `name`, then read its sheet."""
+        clicked = await self.page.evaluate(OPEN_RESULT_JS, name)
+        if not clicked:
+            return {"clicked": False, "url": self.page.url, "sheet": ""}
+        await self.page.wait_for_timeout(1500)
+        sheet = await self.page.evaluate(SHEET_TEXT_JS, name)
+        return {"clicked": True, "url": self.page.url, "sheet": sheet}
 
     async def read_service_page(self, url: str) -> dict:
         await self.page.goto(url, wait_until="domcontentloaded", timeout=60000)

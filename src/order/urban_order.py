@@ -46,6 +46,9 @@ class UrbanOrder:
     async def read_service_page(self, url: str) -> dict:
         return await self.browse.read_service_page(url)
 
+    async def open_result(self, name: str) -> dict:
+        return await self.browse.open_result(name)
+
     async def open_options(self) -> str:
         return await self.service_select.open_options()
 
