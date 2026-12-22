@@ -2,8 +2,7 @@
 
 Holds the shared page and cross-service state. Each domain service is created
 once here and exposed through thin delegates, so callers (MCP tools, tests)
-never touch the services directly. The checkout service attaches in Tasks
-11-12.
+never touch the services directly.
 """
 
 from __future__ import annotations
@@ -11,6 +10,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from .services.cart import CartService
+from .services.checkout import Address, CheckoutService
 from .services.options import OptionsService
 from .services.service_select import ServiceSelectService
 
@@ -31,6 +31,7 @@ class UrbanOrder:
         self.service_select = ServiceSelectService(page, self)
         self.options = OptionsService(page, self)
         self.cart = CartService(page, self)
+        self.checkout = CheckoutService(page, self)
 
     # -- Delegates ---------------------------------------------------------
 
@@ -63,3 +64,15 @@ class UrbanOrder:
 
     async def clear_cart(self) -> str:
         return await self.cart.clear_cart()
+
+    async def get_addresses(self) -> list[Address]:
+        return await self.checkout.get_addresses()
+
+    async def select_address(self, index: int) -> str:
+        return await self.checkout.select_address(index)
+
+    async def get_slots(self) -> list[tuple[str, list[str]]]:
+        return await self.checkout.get_slots()
+
+    async def select_slot(self, slot: str) -> str:
+        return await self.checkout.select_slot(slot)
