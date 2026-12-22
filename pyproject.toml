@@ -1,0 +1,13 @@
+[project]
+name = "urbancompany-mcp"
+version = "0.1.0"
+description = "MCP server for booking Urban Company home services"
+requires-python = ">=3.12"
+dependencies = ["playwright", "mcp", "python-dotenv"]
+
+[dependency-groups]
+dev = ["pytest"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
