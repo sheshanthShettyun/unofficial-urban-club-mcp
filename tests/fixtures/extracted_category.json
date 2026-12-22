@@ -1,0 +1,12 @@
+{
+  "title": "Repairs in Pune",
+  "cards": [
+    {"text": "Fan Repair", "href": "/pune/fan-repair"},
+    {"text": "AC Repair", "href": "https://www.urbancompany.com/pune/ac-repair"}
+  ],
+  "links": [
+    {"text": "Fan Repair", "href": "/pune/fan-repair"},
+    {"text": "Mumbai Repairs", "href": "/mumbai/fan-repair"},
+    {"text": "Home", "href": "/pune"}
+  ]
+}
