@@ -29,7 +29,20 @@ class UrbanCompanyContext:
         self.auth: UrbanAuth | None = None
         self.order: UrbanOrder | None = None
         self.catalog: CatalogIndex | None = None
-        self.catalog_city: str = config.city()
+        # Unset until set_city: the city is read from the environment at use
+        # time, so UC_CITY loaded after import (e.g. from .env) still applies.
+        self._catalog_city: str | None = None
+
+    @property
+    def catalog_city(self) -> str:
+        """City whose catalog is in use; follows UC_CITY until set explicitly."""
+        if self._catalog_city is not None:
+            return self._catalog_city
+        return config.city()
+
+    @catalog_city.setter
+    def catalog_city(self, city: str) -> None:
+        self._catalog_city = city
 
     async def ensure_started(self) -> None:
         """Start the browser on first use; restart it after a closed page."""

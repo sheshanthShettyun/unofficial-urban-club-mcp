@@ -22,7 +22,7 @@ def reset_context(monkeypatch):
     server.ctx.auth = None
     server.ctx.order = None
     server.ctx.catalog = None
-    server.ctx.catalog_city = "pune"
+    server.ctx._catalog_city = None
     yield
 
 
@@ -62,6 +62,13 @@ def test_search_services_works_without_browser(monkeypatch, tmp_path):
     server.ctx.catalog = None
     out = asyncio.run(server.search_services("fan"))
     assert "Fan Repair" in out and "fan" in out
+
+
+def test_initial_catalog_city_honors_uc_city(monkeypatch):
+    # ctx was created at import time; the city must still come from the
+    # environment at first use, after .env has been loaded.
+    monkeypatch.setenv("UC_CITY", "mumbai")
+    assert server.ctx.catalog_city == "mumbai"
 
 
 def test_browser_tool_reports_expired_session():
