@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from .services.browse import BrowseService
 from .services.cart import CartService
 from .services.checkout import Address, CheckoutService
 from .services.options import OptionsService
@@ -30,6 +31,7 @@ class UrbanOrder:
         # (e.g. the cart service uses `options` through its manager).
         self.service_select = ServiceSelectService(page, self)
         self.options = OptionsService(page, self)
+        self.browse = BrowseService(page, self)
         self.cart = CartService(page, self)
         self.checkout = CheckoutService(page, self)
 
@@ -37,6 +39,12 @@ class UrbanOrder:
 
     async def open_service(self, url: str) -> str:
         return await self.service_select.open_service(url)
+
+    async def search_live(self, query: str) -> list:
+        return await self.browse.search(query)
+
+    async def read_service_page(self, url: str) -> dict:
+        return await self.browse.read_service_page(url)
 
     async def open_options(self) -> str:
         return await self.service_select.open_options()

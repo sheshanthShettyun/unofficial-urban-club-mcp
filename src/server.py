@@ -16,6 +16,7 @@ from mcp.server.mcpserver import MCPServer
 from . import config
 from .auth import UrbanAuth
 from .catalog.index import CatalogIndex, ServiceMatch
+from .order.services.browse import as_uc_url
 from .order.services.checkout import Address
 from .order.urban_order import UrbanOrder
 from .utils.text import capture_stdout
@@ -216,46 +217,44 @@ async def enter_otp(otp: str) -> str:
 # -- Catalog tools (no browser) ---------------------------------------------
 
 
+async def _live_search_text(query: str) -> str:
+    with capture_stdout() as out:
+        order = await _order()
+        if isinstance(order, str):
+            return order
+        hits = await order.search_live(query)
+    if not hits:
+        return _lines(out.getvalue(), f"No live results for {query!r}.")
+    lines = [f"[{i}] {hit.name}\n    {hit.url}" for i, hit in enumerate(hits)]
+    return _lines(out.getvalue(), *lines)
+
+
 @mcp.tool()
 async def search_services(query: str) -> str:
-    """Search the offline catalog for services matching a query."""
-    catalog = await ctx.ensure_catalog()
-    matches = catalog.search(query)
-    if not matches:
-        return f"No services matched {query!r}. Try a broader query or match_problem."
-    return _format_matches(matches)
+    """Search Urban Company live for services matching a query."""
+    return await _live_search_text(query)
 
 
 @mcp.tool()
-async def get_service_options(service_id: str) -> str:
-    """Show a service's packages, prices and option values from the catalog."""
-    catalog = await ctx.ensure_catalog()
-    service = catalog.get(service_id)
-    if service is None:
-        return f"Unknown service id {service_id!r}. Use search_services to find one."
-    lines = [f"{service.name} – {service.url}"]
-    if not service.packages:
-        lines.append(
-            "No packages recorded; re-crawl with --depth packages or variants."
-        )
-    for package in service.packages:
-        line = f"- {package.name}"
-        if package.price:
-            line += f" – {package.price}"
-        lines.append(line)
-        for option in package.options:
-            lines.append(f"  - {option.name}: {', '.join(option.values)}")
-    return "\n".join(lines)
+async def get_service_options(service: str) -> str:
+    """Open a service URL (from search results) and read its tabs, packages, prices and options."""
+    url = as_uc_url(service)
+    with capture_stdout() as out:
+        order = await _order()
+        if isinstance(order, str):
+            return order
+        data = await order.read_service_page(url)
+    return _lines(
+        out.getvalue(),
+        f"Service page: {data.get('title', '')} ({url})",
+        data.get("text", ""),
+    )
 
 
 @mcp.tool()
 async def match_problem(description: str) -> str:
-    """Rank catalog services against a free-text problem description."""
-    catalog = await ctx.ensure_catalog()
-    matches = catalog.match_problem(description)
-    if not matches:
-        return f"No services matched {description!r}. Try search_services."
-    return _format_matches(matches)
+    """Search Urban Company live for the service that matches a problem description."""
+    return await _live_search_text(description)
 
 
 # -- Cart tools -------------------------------------------------------------
@@ -263,16 +262,13 @@ async def match_problem(description: str) -> str:
 
 @mcp.tool()
 async def add_to_cart(
-    service_id: str,
+    service: str,
     package: str | None = None,
     options: dict[str, str] | None = None,
     quantity: int = 1,
 ) -> str:
-    """Add a catalog service to the cart, selecting package/options/quantity."""
-    catalog = await ctx.ensure_catalog()
-    service = catalog.get(service_id)
-    if service is None:
-        return f"Unknown service id {service_id!r}. Use search_services to find one."
+    """Add a service (URL from search results) to the cart, selecting package/options/quantity."""
+    url = as_uc_url(service)
     warning = _city_warning()
     with capture_stdout() as out:
         order = await _order()
@@ -280,7 +276,7 @@ async def add_to_cart(
             result = order
         else:
             result = await order.add_to_cart(
-                service.url, package, options, quantity
+                url, package, options, quantity
             )
     return _lines(warning, out.getvalue(), result)
 

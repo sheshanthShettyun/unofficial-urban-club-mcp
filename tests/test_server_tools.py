@@ -76,15 +76,21 @@ def test_no_pay_tool_exists():
     assert not any("pay_now" == n or n == "confirm_payment" for n in names)
 
 
-def test_search_services_works_without_browser(monkeypatch, tmp_path):
-    catalog = {"city": "pune", "crawled_at": "x", "depth": "tree",
-               "categories": [{"name": "Repairs", "url": "u", "services": [
-                   {"id": "fan", "name": "Fan Repair", "url": "https://www.urbancompany.com/pune/fan-repair"}]}]}
-    (tmp_path / "pune.json").write_text(json.dumps(catalog))
-    monkeypatch.setenv("UC_CATALOG_DIR", str(tmp_path))
-    server.ctx.catalog = None
-    out = asyncio.run(server.search_services("fan"))
-    assert "Fan Repair" in out and "fan" in out
+def test_search_services_formats_live_hits():
+    from src.order.services.browse import BrowseHit
+
+    class FakeOrder:
+        async def search_live(self, query):
+            assert query == "fan repair"
+            return [BrowseHit(name="Fan repair", url="https://www.urbancompany.com/pune-electrician-density")]
+
+    server.ctx.auth = LoggedInAuth()
+    server.ctx.order = FakeOrder()
+
+    out = asyncio.run(server.search_services("fan repair"))
+
+    assert "Fan repair" in out
+    assert "https://www.urbancompany.com/pune-electrician-density" in out
 
 
 def test_initial_catalog_city_honors_uc_city(monkeypatch):
@@ -147,11 +153,6 @@ def test_browser_tool_reports_expired_session():
 
 def test_add_to_cart_warns_on_city_mismatch(monkeypatch):
     monkeypatch.setenv("UC_CITY", "pune")
-    server.ctx.catalog = SimpleNamespace(
-        get=lambda service_id: SimpleNamespace(
-            url="https://www.urbancompany.com/pune/fan-repair"
-        )
-    )
     server.ctx.catalog_city = "delhi"
 
     calls = []
@@ -166,7 +167,9 @@ def test_add_to_cart_warns_on_city_mismatch(monkeypatch):
     server.ctx.auth = LoggedInAuth()
     server.ctx.order = FakeOrder()
 
-    out = asyncio.run(server.add_to_cart("fan", package="Fan repair", quantity=2))
+    out = asyncio.run(server.add_to_cart(
+        "https://www.urbancompany.com/pune/fan-repair", package="Fan repair", quantity=2
+    ))
 
     assert "Warning" in out
     assert "delhi" in out and "pune" in out
