@@ -74,26 +74,39 @@ def normalize(raw: dict, url: str) -> ExtractedPage:
 
 
 def same_city(url: str, city: str) -> bool:
-    """True for the city homepage or any path containing `/{city}/`."""
+    """True when the URL belongs to the city's site section.
+
+    Urban Company uses both `/{city}/...` and `/{city}-<slug>` URL shapes.
+    """
     city = city.strip("/").lower()
     if not city:
         return False
-    path = urlparse(url).path.lower().rstrip("/")
-    return path == f"/{city}" or f"/{city}/" in path
+    path = urlparse(url).path.lower().strip("/")
+    if not path:
+        return False
+    first = path.split("/")[0]
+    return first == city or first.startswith(f"{city}-")
 
 
-def classify(page: ExtractedPage) -> str:
+def classify(page: ExtractedPage, city: str | None = None) -> str:
     """Classify a page as "home", "category", "service" or "other".
 
     Heuristic (the only place the rules live):
-    - home: the path is "/" or a single segment such as "/{city}".
+    - home: the path is "/" or the bare city page (`/{city}`); without a
+      city, a single dash-free segment is treated as home.
     - category: the last path segment names a category, or the page shows
       many cards and none of them carry a price.
     - service: any other non-home page that shows cards.
     - other: everything else.
     """
     segments = [segment for segment in urlparse(page.url).path.lower().split("/") if segment]
-    if len(segments) <= 1:
+    if not segments:
+        return "home"
+    city = (city or "").strip("/").lower()
+    if city:
+        if len(segments) == 1 and segments[0] == city:
+            return "home"
+    elif len(segments) == 1 and "-" not in segments[0]:
         return "home"
     if segments[-1] in CATEGORY_SEGMENTS:
         return "category"

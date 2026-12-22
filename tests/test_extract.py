@@ -20,6 +20,17 @@ def test_same_city_filters_other_cities():
     assert not same_city("https://www.urbancompany.com/mumbai/repairs", "pune")
 
 
+def test_same_city_accepts_city_prefixed_slugs():
+    assert same_city("https://www.urbancompany.com/pune-ro-purchase", "pune")
+    assert not same_city("https://www.urbancompany.com/punefoo-x", "pune")
+
+
+def test_classify_city_prefixed_service_page_is_not_home():
+    raw = {"title": "RO", "cards": [{"text": "Native Water Purifier ₹200", "href": "/x"}], "links": []}
+    page = normalize(raw, "https://www.urbancompany.com/pune-ro-purchase")
+    assert classify(page, "pune") == "service"
+
+
 def test_classify_home_category_service():
     raw = json.loads(FIXTURE.read_text())
     assert classify(normalize(raw, "https://www.urbancompany.com/pune")) == "home"

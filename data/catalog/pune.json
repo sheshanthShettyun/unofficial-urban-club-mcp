@@ -1,0 +1,2575 @@
+{
+  "city": "pune",
+  "crawled_at": "2026-12-22T12:41:50Z",
+  "depth": "tree",
+  "categories": [
+    {
+      "name": "Top Native Water Purifier services in Pune, India at your home",
+      "url": "https://www.urbancompany.com/pune-ro-purchase",
+      "services": [
+        {
+          "id": "pune",
+          "name": "Pune",
+          "url": "https://www.urbancompany.com/pune",
+          "packages": []
+        },
+        {
+          "id": "pune-ro-purchase",
+          "name": "Native Water Purifier in Pune",
+          "url": "https://www.urbancompany.com/pune-ro-purchase",
+          "packages": []
+        },
+        {
+          "id": "pune-home-disinfection",
+          "name": "Disinfection Services in Pune, India",
+          "url": "https://www.urbancompany.com/pune-home-disinfection",
+          "packages": []
+        },
+        {
+          "id": "pune-epc-stores-vc",
+          "name": "Talk To Expert in Pune, India",
+          "url": "https://www.urbancompany.com/pune-epc-stores-vc",
+          "packages": []
+        },
+        {
+          "id": "pune-free-dc-facials",
+          "name": "Expert Counseling - Facials & Peels in Pune, India",
+          "url": "https://www.urbancompany.com/pune-free-dc-facials",
+          "packages": []
+        },
+        {
+          "id": "pune-epc-stores-smarthome",
+          "name": "Native Smart Lock in Pune, India",
+          "url": "https://www.urbancompany.com/pune-epc-stores-smarthome",
+          "packages": []
+        },
+        {
+          "id": "pune-insta-help",
+          "name": "Instahelp By Uc in Pune, India",
+          "url": "https://www.urbancompany.com/pune-insta-help",
+          "packages": []
+        },
+        {
+          "id": "pune-salon-at-home",
+          "name": "Top Salon Prime For Women services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-salon-at-home",
+          "packages": []
+        },
+        {
+          "id": "pune-spa-at-home",
+          "name": "Top Spa For Women services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-spa-at-home",
+          "packages": []
+        },
+        {
+          "id": "pune-professional-bathroom-cleaning",
+          "name": "Top Deep Bathroom Cleaning services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-professional-bathroom-cleaning",
+          "packages": []
+        },
+        {
+          "id": "pune-professional-kitchen-cleaning",
+          "name": "Top Kitchen Cleaning services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-professional-kitchen-cleaning",
+          "packages": []
+        },
+        {
+          "id": "pune-professional-home-cleaning",
+          "name": "Top Full Home/ By Room Cleaning services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-professional-home-cleaning",
+          "packages": []
+        },
+        {
+          "id": "pune-washing-machine-repair",
+          "name": "Top Washing Machine Repair services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-washing-machine-repair",
+          "packages": []
+        },
+        {
+          "id": "pune-electrician-density",
+          "name": "Top Electrician services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-electrician-density",
+          "packages": []
+        },
+        {
+          "id": "pune-gas-stove-repair",
+          "name": "Stove Service & Repair in Pune, India",
+          "url": "https://www.urbancompany.com/pune-gas-stove-repair",
+          "packages": []
+        },
+        {
+          "id": "pune-painting-shp-fulfilment",
+          "name": "Rooms/ Walls Painting in Pune, India",
+          "url": "https://www.urbancompany.com/pune-painting-shp-fulfilment",
+          "packages": []
+        },
+        {
+          "id": "pune-carpenters-flipkart",
+          "name": "Carpenters_flipkart in Pune, India",
+          "url": "https://www.urbancompany.com/pune-carpenters-flipkart",
+          "packages": []
+        },
+        {
+          "id": "pune-furniture-assembly",
+          "name": "Furniture Assembly in Pune, India",
+          "url": "https://www.urbancompany.com/pune-furniture-assembly",
+          "packages": []
+        }
+      ]
+    },
+    {
+      "name": "Top Native Smart Lock services in Pune, India at your home",
+      "url": "https://www.urbancompany.com/pune-epc-stores-smarthome",
+      "services": [
+        {
+          "id": "pune",
+          "name": "Pune",
+          "url": "https://www.urbancompany.com/pune",
+          "packages": []
+        },
+        {
+          "id": "pune-epc-stores-smarthome",
+          "name": "Native Smart Lock in Pune",
+          "url": "https://www.urbancompany.com/pune-epc-stores-smarthome",
+          "packages": []
+        },
+        {
+          "id": "pune-epc-stores-vc",
+          "name": "Talk To Expert in Pune, India",
+          "url": "https://www.urbancompany.com/pune-epc-stores-vc",
+          "packages": []
+        },
+        {
+          "id": "pune-home-disinfection",
+          "name": "Disinfection Services in Pune, India",
+          "url": "https://www.urbancompany.com/pune-home-disinfection",
+          "packages": []
+        },
+        {
+          "id": "pune-insta-help",
+          "name": "Instahelp By Uc in Pune, India",
+          "url": "https://www.urbancompany.com/pune-insta-help",
+          "packages": []
+        },
+        {
+          "id": "pune-free-dc-facials",
+          "name": "Expert Counseling - Facials & Peels in Pune, India",
+          "url": "https://www.urbancompany.com/pune-free-dc-facials",
+          "packages": []
+        },
+        {
+          "id": "pune-professional-bathroom-cleaning",
+          "name": "Top Deep Bathroom Cleaning services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-professional-bathroom-cleaning",
+          "packages": []
+        },
+        {
+          "id": "pune-plumbers-density",
+          "name": "Top Plumber services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-plumbers-density",
+          "packages": []
+        },
+        {
+          "id": "pune-carpenters-density",
+          "name": "Top Carpenter services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-carpenters-density",
+          "packages": []
+        },
+        {
+          "id": "pune-salon-luxe",
+          "name": "Top Salon Luxe services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-salon-luxe",
+          "packages": []
+        },
+        {
+          "id": "pune-massage-for-men",
+          "name": "Top Massage For Men services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-massage-for-men",
+          "packages": []
+        },
+        {
+          "id": "pune-salon-at-home",
+          "name": "Top Salon Prime For Women services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-salon-at-home",
+          "packages": []
+        },
+        {
+          "id": "pune-spa-at-home",
+          "name": "Top Spa For Women services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-spa-at-home",
+          "packages": []
+        },
+        {
+          "id": "pune-painting-shp-fulfilment",
+          "name": "Rooms/ Walls Painting in Pune, India",
+          "url": "https://www.urbancompany.com/pune-painting-shp-fulfilment",
+          "packages": []
+        },
+        {
+          "id": "pune-furniture-assembly",
+          "name": "Furniture Assembly in Pune, India",
+          "url": "https://www.urbancompany.com/pune-furniture-assembly",
+          "packages": []
+        },
+        {
+          "id": "pune-gas-stove-repair",
+          "name": "Stove Service & Repair in Pune, India",
+          "url": "https://www.urbancompany.com/pune-gas-stove-repair",
+          "packages": []
+        },
+        {
+          "id": "pune-carpenters-flipkart",
+          "name": "Carpenters_flipkart in Pune, India",
+          "url": "https://www.urbancompany.com/pune-carpenters-flipkart",
+          "packages": []
+        }
+      ]
+    },
+    {
+      "name": "Top Full Home/ By Room Cleaning services in Pune, India at your home",
+      "url": "https://www.urbancompany.com/pune-professional-home-cleaning",
+      "services": [
+        {
+          "id": "pune",
+          "name": "Pune",
+          "url": "https://www.urbancompany.com/pune",
+          "packages": []
+        },
+        {
+          "id": "pune-free-dc-facials",
+          "name": "Expert Counseling - Facials & Peels in Pune, India",
+          "url": "https://www.urbancompany.com/pune-free-dc-facials",
+          "packages": []
+        },
+        {
+          "id": "pune-epc-stores-smarthome",
+          "name": "Native Smart Lock in Pune, India",
+          "url": "https://www.urbancompany.com/pune-epc-stores-smarthome",
+          "packages": []
+        },
+        {
+          "id": "pune-epc-stores-vc",
+          "name": "Talk To Expert in Pune, India",
+          "url": "https://www.urbancompany.com/pune-epc-stores-vc",
+          "packages": []
+        },
+        {
+          "id": "pune-insta-help",
+          "name": "Instahelp By Uc in Pune, India",
+          "url": "https://www.urbancompany.com/pune-insta-help",
+          "packages": []
+        },
+        {
+          "id": "pune-home-disinfection",
+          "name": "Disinfection Services in Pune, India",
+          "url": "https://www.urbancompany.com/pune-home-disinfection",
+          "packages": []
+        },
+        {
+          "id": "pune-professional-kitchen-cleaning",
+          "name": "Top Kitchen Cleaning services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-professional-kitchen-cleaning",
+          "packages": []
+        },
+        {
+          "id": "pune-mens-grooming",
+          "name": "Top Salon Prime For Men services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-mens-grooming",
+          "packages": []
+        },
+        {
+          "id": "pune-salon-at-home",
+          "name": "Top Salon Prime For Women services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-salon-at-home",
+          "packages": []
+        },
+        {
+          "id": "pune-professional-bathroom-cleaning",
+          "name": "Top Deep Bathroom Cleaning services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-professional-bathroom-cleaning",
+          "packages": []
+        },
+        {
+          "id": "pune-spa-at-home",
+          "name": "Top Spa For Women services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-spa-at-home",
+          "packages": []
+        },
+        {
+          "id": "pune-plumbers-density",
+          "name": "Top Plumber services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-plumbers-density",
+          "packages": []
+        },
+        {
+          "id": "pune-geyser-reapir",
+          "name": "Top Geyser Service & Repair services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-geyser-reapir",
+          "packages": []
+        },
+        {
+          "id": "pune-salon-luxe",
+          "name": "Top Salon Luxe services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-salon-luxe",
+          "packages": []
+        },
+        {
+          "id": "pune-professional-home-cleaning-mukund-nagar",
+          "name": "Full Home/ By Room Cleaning in Mukund Nagar, Pune, India",
+          "url": "https://www.urbancompany.com/pune-professional-home-cleaning-mukund-nagar",
+          "packages": []
+        },
+        {
+          "id": "pune-professional-home-cleaning-erandwane",
+          "name": "Full Home/ By Room Cleaning in Erandwane, Pune, India",
+          "url": "https://www.urbancompany.com/pune-professional-home-cleaning-erandwane",
+          "packages": []
+        },
+        {
+          "id": "pune-professional-home-cleaning-karve-nagar",
+          "name": "Full Home/ By Room Cleaning in Karve Nagar, Pune, India",
+          "url": "https://www.urbancompany.com/pune-professional-home-cleaning-karve-nagar",
+          "packages": []
+        },
+        {
+          "id": "pune-professional-home-cleaning-kasba-peth",
+          "name": "Full Home/ By Room Cleaning in Kasba Peth, Pune, India",
+          "url": "https://www.urbancompany.com/pune-professional-home-cleaning-kasba-peth",
+          "packages": []
+        },
+        {
+          "id": "pune-professional-home-cleaning-guruwar-peth",
+          "name": "Full Home/ By Room Cleaning in Guruwar Peth, Pune, India",
+          "url": "https://www.urbancompany.com/pune-professional-home-cleaning-guruwar-peth",
+          "packages": []
+        },
+        {
+          "id": "pune-professional-home-cleaning-warje",
+          "name": "Full Home/ By Room Cleaning in Warje, Pune, India",
+          "url": "https://www.urbancompany.com/pune-professional-home-cleaning-warje",
+          "packages": []
+        },
+        {
+          "id": "pune-professional-home-cleaning-gultekdi",
+          "name": "Full Home/ By Room Cleaning in Gultekdi, Pune, India",
+          "url": "https://www.urbancompany.com/pune-professional-home-cleaning-gultekdi",
+          "packages": []
+        },
+        {
+          "id": "pune-professional-home-cleaning-visharant-wadi",
+          "name": "Full Home/ By Room Cleaning in Visharant Wadi, Pune, India",
+          "url": "https://www.urbancompany.com/pune-professional-home-cleaning-visharant-wadi",
+          "packages": []
+        },
+        {
+          "id": "pune-professional-home-cleaning-bibvewadi",
+          "name": "Full Home/ By Room Cleaning in Bibvewadi, Pune, India",
+          "url": "https://www.urbancompany.com/pune-professional-home-cleaning-bibvewadi",
+          "packages": []
+        },
+        {
+          "id": "pune-carpenters-flipkart",
+          "name": "Carpenters_flipkart in Pune, India",
+          "url": "https://www.urbancompany.com/pune-carpenters-flipkart",
+          "packages": []
+        },
+        {
+          "id": "pune-gas-stove-repair",
+          "name": "Stove Service & Repair in Pune, India",
+          "url": "https://www.urbancompany.com/pune-gas-stove-repair",
+          "packages": []
+        },
+        {
+          "id": "pune-furniture-assembly",
+          "name": "Furniture Assembly in Pune, India",
+          "url": "https://www.urbancompany.com/pune-furniture-assembly",
+          "packages": []
+        },
+        {
+          "id": "pune-painting-shp-fulfilment",
+          "name": "Rooms/ Walls Painting in Pune, India",
+          "url": "https://www.urbancompany.com/pune-painting-shp-fulfilment",
+          "packages": []
+        }
+      ]
+    },
+    {
+      "name": "Top Stove Service & Repair services in Pune, India at your home",
+      "url": "https://www.urbancompany.com/pune-gas-stove-repair",
+      "services": [
+        {
+          "id": "pune",
+          "name": "Pune",
+          "url": "https://www.urbancompany.com/pune",
+          "packages": []
+        },
+        {
+          "id": "pune-gas-stove-repair",
+          "name": "Stove Service & Repair in Pune",
+          "url": "https://www.urbancompany.com/pune-gas-stove-repair",
+          "packages": []
+        },
+        {
+          "id": "pune-free-dc-facials",
+          "name": "Expert Counseling - Facials & Peels in Pune, India",
+          "url": "https://www.urbancompany.com/pune-free-dc-facials",
+          "packages": []
+        },
+        {
+          "id": "pune-epc-stores-vc",
+          "name": "Talk To Expert in Pune, India",
+          "url": "https://www.urbancompany.com/pune-epc-stores-vc",
+          "packages": []
+        },
+        {
+          "id": "pune-epc-stores-smarthome",
+          "name": "Native Smart Lock in Pune, India",
+          "url": "https://www.urbancompany.com/pune-epc-stores-smarthome",
+          "packages": []
+        },
+        {
+          "id": "pune-insta-help",
+          "name": "Instahelp By Uc in Pune, India",
+          "url": "https://www.urbancompany.com/pune-insta-help",
+          "packages": []
+        },
+        {
+          "id": "pune-home-disinfection",
+          "name": "Disinfection Services in Pune, India",
+          "url": "https://www.urbancompany.com/pune-home-disinfection",
+          "packages": []
+        },
+        {
+          "id": "pune-salon-at-home",
+          "name": "Top Salon Prime For Women services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-salon-at-home",
+          "packages": []
+        },
+        {
+          "id": "pune-carpenters-density",
+          "name": "Top Carpenter services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-carpenters-density",
+          "packages": []
+        },
+        {
+          "id": "pune-mens-grooming",
+          "name": "Top Salon Prime For Men services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-mens-grooming",
+          "packages": []
+        },
+        {
+          "id": "pune-professional-home-cleaning",
+          "name": "Top Full Home/ By Room Cleaning services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-professional-home-cleaning",
+          "packages": []
+        },
+        {
+          "id": "pune-salon-luxe",
+          "name": "Top Salon Luxe services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-salon-luxe",
+          "packages": []
+        },
+        {
+          "id": "pune-plumbers-density",
+          "name": "Top Plumber services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-plumbers-density",
+          "packages": []
+        },
+        {
+          "id": "pune-professional-bathroom-cleaning",
+          "name": "Top Deep Bathroom Cleaning services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-professional-bathroom-cleaning",
+          "packages": []
+        },
+        {
+          "id": "pune-massage-for-men",
+          "name": "Top Massage For Men services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-massage-for-men",
+          "packages": []
+        },
+        {
+          "id": "pune-painting-shp-fulfilment",
+          "name": "Rooms/ Walls Painting in Pune, India",
+          "url": "https://www.urbancompany.com/pune-painting-shp-fulfilment",
+          "packages": []
+        },
+        {
+          "id": "pune-furniture-assembly",
+          "name": "Furniture Assembly in Pune, India",
+          "url": "https://www.urbancompany.com/pune-furniture-assembly",
+          "packages": []
+        },
+        {
+          "id": "pune-carpenters-flipkart",
+          "name": "Carpenters_flipkart in Pune, India",
+          "url": "https://www.urbancompany.com/pune-carpenters-flipkart",
+          "packages": []
+        }
+      ]
+    },
+    {
+      "name": "Top Laptop Repair services in Pune, India at your home",
+      "url": "https://www.urbancompany.com/pune-laptop-repair",
+      "services": [
+        {
+          "id": "pune",
+          "name": "Pune",
+          "url": "https://www.urbancompany.com/pune",
+          "packages": []
+        },
+        {
+          "id": "pune-free-dc-facials",
+          "name": "Expert Counseling - Facials & Peels in Pune, India",
+          "url": "https://www.urbancompany.com/pune-free-dc-facials",
+          "packages": []
+        },
+        {
+          "id": "pune-epc-stores-smarthome",
+          "name": "Native Smart Lock in Pune, India",
+          "url": "https://www.urbancompany.com/pune-epc-stores-smarthome",
+          "packages": []
+        },
+        {
+          "id": "pune-epc-stores-vc",
+          "name": "Talk To Expert in Pune, India",
+          "url": "https://www.urbancompany.com/pune-epc-stores-vc",
+          "packages": []
+        },
+        {
+          "id": "pune-home-disinfection",
+          "name": "Disinfection Services in Pune, India",
+          "url": "https://www.urbancompany.com/pune-home-disinfection",
+          "packages": []
+        },
+        {
+          "id": "pune-insta-help",
+          "name": "Instahelp By Uc in Pune, India",
+          "url": "https://www.urbancompany.com/pune-insta-help",
+          "packages": []
+        },
+        {
+          "id": "pune-mens-grooming",
+          "name": "Top Salon Prime For Men services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-mens-grooming",
+          "packages": []
+        },
+        {
+          "id": "pune-professional-bathroom-cleaning",
+          "name": "Top Deep Bathroom Cleaning services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-professional-bathroom-cleaning",
+          "packages": []
+        },
+        {
+          "id": "pune-spa-at-home",
+          "name": "Top Spa For Women services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-spa-at-home",
+          "packages": []
+        },
+        {
+          "id": "pune-professional-kitchen-cleaning",
+          "name": "Top Kitchen Cleaning services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-professional-kitchen-cleaning",
+          "packages": []
+        },
+        {
+          "id": "pune-plumbers-density",
+          "name": "Top Plumber services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-plumbers-density",
+          "packages": []
+        },
+        {
+          "id": "pune-carpenters-density",
+          "name": "Top Carpenter services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-carpenters-density",
+          "packages": []
+        },
+        {
+          "id": "pune-washing-machine-repair",
+          "name": "Top Washing Machine Repair services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-washing-machine-repair",
+          "packages": []
+        },
+        {
+          "id": "pune-salon-luxe",
+          "name": "Top Salon Luxe services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-salon-luxe",
+          "packages": []
+        },
+        {
+          "id": "pune-furniture-assembly",
+          "name": "Furniture Assembly in Pune, India",
+          "url": "https://www.urbancompany.com/pune-furniture-assembly",
+          "packages": []
+        },
+        {
+          "id": "pune-carpenters-flipkart",
+          "name": "Carpenters_flipkart in Pune, India",
+          "url": "https://www.urbancompany.com/pune-carpenters-flipkart",
+          "packages": []
+        },
+        {
+          "id": "pune-painting-shp-fulfilment",
+          "name": "Rooms/ Walls Painting in Pune, India",
+          "url": "https://www.urbancompany.com/pune-painting-shp-fulfilment",
+          "packages": []
+        },
+        {
+          "id": "pune-gas-stove-repair",
+          "name": "Stove Service & Repair in Pune, India",
+          "url": "https://www.urbancompany.com/pune-gas-stove-repair",
+          "packages": []
+        },
+        {
+          "id": "pune-laptop-repair",
+          "name": "Laptop Repair in Pune, India",
+          "url": "https://www.urbancompany.com/pune-laptop-repair",
+          "packages": []
+        }
+      ]
+    },
+    {
+      "name": "Top Spa Ayurveda services in Pune, India at your home",
+      "url": "https://www.urbancompany.com/pune-spa-ayurveda",
+      "services": [
+        {
+          "id": "pune",
+          "name": "Pune",
+          "url": "https://www.urbancompany.com/pune",
+          "packages": []
+        },
+        {
+          "id": "pune-spa-ayurveda",
+          "name": "Spa Ayurveda in Pune",
+          "url": "https://www.urbancompany.com/pune-spa-ayurveda",
+          "packages": []
+        },
+        {
+          "id": "pune-insta-help",
+          "name": "Instahelp By Uc in Pune, India",
+          "url": "https://www.urbancompany.com/pune-insta-help",
+          "packages": []
+        },
+        {
+          "id": "pune-epc-stores-vc",
+          "name": "Talk To Expert in Pune, India",
+          "url": "https://www.urbancompany.com/pune-epc-stores-vc",
+          "packages": []
+        },
+        {
+          "id": "pune-epc-stores-smarthome",
+          "name": "Native Smart Lock in Pune, India",
+          "url": "https://www.urbancompany.com/pune-epc-stores-smarthome",
+          "packages": []
+        },
+        {
+          "id": "pune-free-dc-facials",
+          "name": "Expert Counseling - Facials & Peels in Pune, India",
+          "url": "https://www.urbancompany.com/pune-free-dc-facials",
+          "packages": []
+        },
+        {
+          "id": "pune-home-disinfection",
+          "name": "Disinfection Services in Pune, India",
+          "url": "https://www.urbancompany.com/pune-home-disinfection",
+          "packages": []
+        },
+        {
+          "id": "pune-spa-at-home",
+          "name": "Top Spa For Women services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-spa-at-home",
+          "packages": []
+        },
+        {
+          "id": "pune-massage-for-men",
+          "name": "Top Massage For Men services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-massage-for-men",
+          "packages": []
+        },
+        {
+          "id": "pune-mens-grooming",
+          "name": "Top Salon Prime For Men services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-mens-grooming",
+          "packages": []
+        },
+        {
+          "id": "pune-plumbers-density",
+          "name": "Top Plumber services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-plumbers-density",
+          "packages": []
+        },
+        {
+          "id": "pune-salon-luxe",
+          "name": "Top Salon Luxe services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-salon-luxe",
+          "packages": []
+        },
+        {
+          "id": "pune-professional-kitchen-cleaning",
+          "name": "Top Kitchen Cleaning services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-professional-kitchen-cleaning",
+          "packages": []
+        },
+        {
+          "id": "pune-salon-at-home",
+          "name": "Top Salon Prime For Women services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-salon-at-home",
+          "packages": []
+        },
+        {
+          "id": "pune-painting-shp-fulfilment",
+          "name": "Rooms/ Walls Painting in Pune, India",
+          "url": "https://www.urbancompany.com/pune-painting-shp-fulfilment",
+          "packages": []
+        },
+        {
+          "id": "pune-carpenters-flipkart",
+          "name": "Carpenters_flipkart in Pune, India",
+          "url": "https://www.urbancompany.com/pune-carpenters-flipkart",
+          "packages": []
+        },
+        {
+          "id": "pune-furniture-assembly",
+          "name": "Furniture Assembly in Pune, India",
+          "url": "https://www.urbancompany.com/pune-furniture-assembly",
+          "packages": []
+        },
+        {
+          "id": "pune-gas-stove-repair",
+          "name": "Stove Service & Repair in Pune, India",
+          "url": "https://www.urbancompany.com/pune-gas-stove-repair",
+          "packages": []
+        }
+      ]
+    },
+    {
+      "name": "Top Kitchen Cleaning services in Pune, India at your home",
+      "url": "https://www.urbancompany.com/pune-professional-kitchen-cleaning",
+      "services": [
+        {
+          "id": "pune",
+          "name": "Pune",
+          "url": "https://www.urbancompany.com/pune",
+          "packages": []
+        },
+        {
+          "id": "pune-home-disinfection",
+          "name": "Disinfection Services in Pune, India",
+          "url": "https://www.urbancompany.com/pune-home-disinfection",
+          "packages": []
+        },
+        {
+          "id": "pune-epc-stores-vc",
+          "name": "Talk To Expert in Pune, India",
+          "url": "https://www.urbancompany.com/pune-epc-stores-vc",
+          "packages": []
+        },
+        {
+          "id": "pune-free-dc-facials",
+          "name": "Expert Counseling - Facials & Peels in Pune, India",
+          "url": "https://www.urbancompany.com/pune-free-dc-facials",
+          "packages": []
+        },
+        {
+          "id": "pune-insta-help",
+          "name": "Instahelp By Uc in Pune, India",
+          "url": "https://www.urbancompany.com/pune-insta-help",
+          "packages": []
+        },
+        {
+          "id": "pune-epc-stores-smarthome",
+          "name": "Native Smart Lock in Pune, India",
+          "url": "https://www.urbancompany.com/pune-epc-stores-smarthome",
+          "packages": []
+        },
+        {
+          "id": "pune-plumbers-density",
+          "name": "Top Plumber services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-plumbers-density",
+          "packages": []
+        },
+        {
+          "id": "pune-salon-luxe",
+          "name": "Top Salon Luxe services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-salon-luxe",
+          "packages": []
+        },
+        {
+          "id": "pune-washing-machine-repair",
+          "name": "Top Washing Machine Repair services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-washing-machine-repair",
+          "packages": []
+        },
+        {
+          "id": "pune-spa-at-home",
+          "name": "Top Spa For Women services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-spa-at-home",
+          "packages": []
+        },
+        {
+          "id": "pune-carpenters-density",
+          "name": "Top Carpenter services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-carpenters-density",
+          "packages": []
+        },
+        {
+          "id": "pune-massage-for-men",
+          "name": "Top Massage For Men services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-massage-for-men",
+          "packages": []
+        },
+        {
+          "id": "pune-professional-home-cleaning",
+          "name": "Top Full Home/ By Room Cleaning services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-professional-home-cleaning",
+          "packages": []
+        },
+        {
+          "id": "pune-furniture-assembly",
+          "name": "Furniture Assembly in Pune, India",
+          "url": "https://www.urbancompany.com/pune-furniture-assembly",
+          "packages": []
+        },
+        {
+          "id": "pune-painting-shp-fulfilment",
+          "name": "Rooms/ Walls Painting in Pune, India",
+          "url": "https://www.urbancompany.com/pune-painting-shp-fulfilment",
+          "packages": []
+        },
+        {
+          "id": "pune-gas-stove-repair",
+          "name": "Stove Service & Repair in Pune, India",
+          "url": "https://www.urbancompany.com/pune-gas-stove-repair",
+          "packages": []
+        },
+        {
+          "id": "pune-carpenters-flipkart",
+          "name": "Carpenters_flipkart in Pune, India",
+          "url": "https://www.urbancompany.com/pune-carpenters-flipkart",
+          "packages": []
+        },
+        {
+          "id": "pune-professional-kitchen-cleaning",
+          "name": "Kitchen Cleaning in Pune, India",
+          "url": "https://www.urbanclap.com/pune-professional-kitchen-cleaning",
+          "packages": []
+        }
+      ]
+    },
+    {
+      "name": "Top Hair Studio For Women services in Pune, India at your home",
+      "url": "https://www.urbancompany.com/pune-women-hair-services",
+      "services": [
+        {
+          "id": "pune",
+          "name": "Pune",
+          "url": "https://www.urbancompany.com/pune",
+          "packages": []
+        },
+        {
+          "id": "pune-women-hair-services",
+          "name": "Hair Studio For Women in Pune",
+          "url": "https://www.urbancompany.com/pune-women-hair-services",
+          "packages": []
+        },
+        {
+          "id": "pune-epc-stores-vc",
+          "name": "Talk To Expert in Pune, India",
+          "url": "https://www.urbancompany.com/pune-epc-stores-vc",
+          "packages": []
+        },
+        {
+          "id": "pune-insta-help",
+          "name": "Instahelp By Uc in Pune, India",
+          "url": "https://www.urbancompany.com/pune-insta-help",
+          "packages": []
+        },
+        {
+          "id": "pune-free-dc-facials",
+          "name": "Expert Counseling - Facials & Peels in Pune, India",
+          "url": "https://www.urbancompany.com/pune-free-dc-facials",
+          "packages": []
+        },
+        {
+          "id": "pune-epc-stores-smarthome",
+          "name": "Native Smart Lock in Pune, India",
+          "url": "https://www.urbancompany.com/pune-epc-stores-smarthome",
+          "packages": []
+        },
+        {
+          "id": "pune-home-disinfection",
+          "name": "Disinfection Services in Pune, India",
+          "url": "https://www.urbancompany.com/pune-home-disinfection",
+          "packages": []
+        },
+        {
+          "id": "pune-geyser-reapir",
+          "name": "Top Geyser Service & Repair services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-geyser-reapir",
+          "packages": []
+        },
+        {
+          "id": "pune-professional-home-cleaning",
+          "name": "Top Full Home/ By Room Cleaning services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-professional-home-cleaning",
+          "packages": []
+        },
+        {
+          "id": "pune-plumbers-density",
+          "name": "Top Plumber services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-plumbers-density",
+          "packages": []
+        },
+        {
+          "id": "pune-professional-bathroom-cleaning",
+          "name": "Top Deep Bathroom Cleaning services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-professional-bathroom-cleaning",
+          "packages": []
+        },
+        {
+          "id": "pune-electrician-density",
+          "name": "Top Electrician services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-electrician-density",
+          "packages": []
+        },
+        {
+          "id": "pune-professional-kitchen-cleaning",
+          "name": "Top Kitchen Cleaning services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-professional-kitchen-cleaning",
+          "packages": []
+        },
+        {
+          "id": "pune-washing-machine-repair",
+          "name": "Top Washing Machine Repair services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-washing-machine-repair",
+          "packages": []
+        },
+        {
+          "id": "pune-gas-stove-repair",
+          "name": "Stove Service & Repair in Pune, India",
+          "url": "https://www.urbancompany.com/pune-gas-stove-repair",
+          "packages": []
+        },
+        {
+          "id": "pune-painting-shp-fulfilment",
+          "name": "Rooms/ Walls Painting in Pune, India",
+          "url": "https://www.urbancompany.com/pune-painting-shp-fulfilment",
+          "packages": []
+        },
+        {
+          "id": "pune-carpenters-flipkart",
+          "name": "Carpenters_flipkart in Pune, India",
+          "url": "https://www.urbancompany.com/pune-carpenters-flipkart",
+          "packages": []
+        },
+        {
+          "id": "pune-furniture-assembly",
+          "name": "Furniture Assembly in Pune, India",
+          "url": "https://www.urbancompany.com/pune-furniture-assembly",
+          "packages": []
+        }
+      ]
+    },
+    {
+      "name": "Professional AC service & repair experts in Pune, India",
+      "url": "https://www.urbancompany.com/pune-ac-service-repair",
+      "services": [
+        {
+          "id": "pune",
+          "name": "Pune",
+          "url": "https://www.urbancompany.com/pune",
+          "packages": []
+        },
+        {
+          "id": "pune-epc-stores-smarthome",
+          "name": "Native Smart Lock in Pune, India",
+          "url": "https://www.urbancompany.com/pune-epc-stores-smarthome",
+          "packages": []
+        },
+        {
+          "id": "pune-free-dc-facials",
+          "name": "Expert Counseling - Facials & Peels in Pune, India",
+          "url": "https://www.urbancompany.com/pune-free-dc-facials",
+          "packages": []
+        },
+        {
+          "id": "pune-insta-help",
+          "name": "Instahelp By Uc in Pune, India",
+          "url": "https://www.urbancompany.com/pune-insta-help",
+          "packages": []
+        },
+        {
+          "id": "pune-epc-stores-vc",
+          "name": "Talk To Expert in Pune, India",
+          "url": "https://www.urbancompany.com/pune-epc-stores-vc",
+          "packages": []
+        },
+        {
+          "id": "pune-home-disinfection",
+          "name": "Disinfection Services in Pune, India",
+          "url": "https://www.urbancompany.com/pune-home-disinfection",
+          "packages": []
+        },
+        {
+          "id": "pune-salon-luxe",
+          "name": "Top Salon Luxe services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-salon-luxe",
+          "packages": []
+        },
+        {
+          "id": "pune-salon-at-home",
+          "name": "Top Salon Prime For Women services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-salon-at-home",
+          "packages": []
+        },
+        {
+          "id": "pune-mens-grooming",
+          "name": "Top Salon Prime For Men services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-mens-grooming",
+          "packages": []
+        },
+        {
+          "id": "pune-women-hair-services",
+          "name": "Top Hair Studio For Women services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-women-hair-services",
+          "packages": []
+        },
+        {
+          "id": "pune-spa-at-home",
+          "name": "Top Spa For Women services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-spa-at-home",
+          "packages": []
+        },
+        {
+          "id": "pune-washing-machine-repair",
+          "name": "Top Washing Machine Repair services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-washing-machine-repair",
+          "packages": []
+        },
+        {
+          "id": "pune-plumbers-density",
+          "name": "Top Plumber services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-plumbers-density",
+          "packages": []
+        },
+        {
+          "id": "pune-electrician-density",
+          "name": "Top Electrician services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-electrician-density",
+          "packages": []
+        },
+        {
+          "id": "pune-professional-bathroom-cleaning",
+          "name": "Top Deep Bathroom Cleaning services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-professional-bathroom-cleaning",
+          "packages": []
+        },
+        {
+          "id": "pune-professional-kitchen-cleaning",
+          "name": "Top Kitchen Cleaning services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-professional-kitchen-cleaning",
+          "packages": []
+        },
+        {
+          "id": "pune-carpenters-density",
+          "name": "Top Carpenter services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-carpenters-density",
+          "packages": []
+        },
+        {
+          "id": "pune-ac-service-repair-shewalwadi",
+          "name": "Get #1 AC service & AC repair experts in Shewalwadi, Pune, India",
+          "url": "https://www.urbancompany.com/pune-ac-service-repair-shewalwadi",
+          "packages": []
+        },
+        {
+          "id": "pune-ac-service-repair-ganesh-peth",
+          "name": "Get #1 AC service & AC repair experts in Ganesh Peth, Pune, India",
+          "url": "https://www.urbancompany.com/pune-ac-service-repair-ganesh-peth",
+          "packages": []
+        },
+        {
+          "id": "pune-ac-service-repair-srpf-wanowrie",
+          "name": "Get #1 AC service & AC repair experts in SRPF, Wanowrie, Pune, India",
+          "url": "https://www.urbancompany.com/pune-ac-service-repair-srpf-wanowrie",
+          "packages": []
+        },
+        {
+          "id": "pune-ac-service-repair-kalas-area-kalas",
+          "name": "Get #1 AC service & AC repair experts in Kalas Area, Kalas, Pune, India",
+          "url": "https://www.urbancompany.com/pune-ac-service-repair-kalas-area-kalas",
+          "packages": []
+        },
+        {
+          "id": "pune-ac-service-repair-balaji-nagar",
+          "name": "Get #1 AC service & AC repair experts in Balaji Nagar, Pune, India",
+          "url": "https://www.urbancompany.com/pune-ac-service-repair-balaji-nagar",
+          "packages": []
+        },
+        {
+          "id": "pune-ac-service-repair-vadgoan-sheri",
+          "name": "Get #1 AC service & AC repair experts in Vadgoan Sheri, Pune, India",
+          "url": "https://www.urbancompany.com/pune-ac-service-repair-vadgoan-sheri",
+          "packages": []
+        },
+        {
+          "id": "pune-furniture-assembly",
+          "name": "Furniture Assembly in Pune, India",
+          "url": "https://www.urbancompany.com/pune-furniture-assembly",
+          "packages": []
+        },
+        {
+          "id": "pune-gas-stove-repair",
+          "name": "Stove Service & Repair in Pune, India",
+          "url": "https://www.urbancompany.com/pune-gas-stove-repair",
+          "packages": []
+        },
+        {
+          "id": "pune-painting-shp-fulfilment",
+          "name": "Rooms/ Walls Painting in Pune, India",
+          "url": "https://www.urbancompany.com/pune-painting-shp-fulfilment",
+          "packages": []
+        },
+        {
+          "id": "pune-carpenters-flipkart",
+          "name": "Carpenters_flipkart in Pune, India",
+          "url": "https://www.urbancompany.com/pune-carpenters-flipkart",
+          "packages": []
+        }
+      ]
+    },
+    {
+      "name": "Top Instahelp By Uc services in Pune, India at your home",
+      "url": "https://www.urbancompany.com/pune-insta-help",
+      "services": [
+        {
+          "id": "pune",
+          "name": "Pune",
+          "url": "https://www.urbancompany.com/pune",
+          "packages": []
+        },
+        {
+          "id": "pune-epc-stores-smarthome",
+          "name": "Native Smart Lock in Pune, India",
+          "url": "https://www.urbancompany.com/pune-epc-stores-smarthome",
+          "packages": []
+        },
+        {
+          "id": "pune-insta-help",
+          "name": "Instahelp By Uc in Pune, India",
+          "url": "https://www.urbancompany.com/pune-insta-help",
+          "packages": []
+        },
+        {
+          "id": "pune-home-disinfection",
+          "name": "Disinfection Services in Pune, India",
+          "url": "https://www.urbancompany.com/pune-home-disinfection",
+          "packages": []
+        },
+        {
+          "id": "pune-epc-stores-vc",
+          "name": "Talk To Expert in Pune, India",
+          "url": "https://www.urbancompany.com/pune-epc-stores-vc",
+          "packages": []
+        },
+        {
+          "id": "pune-free-dc-facials",
+          "name": "Expert Counseling - Facials & Peels in Pune, India",
+          "url": "https://www.urbancompany.com/pune-free-dc-facials",
+          "packages": []
+        },
+        {
+          "id": "pune-mens-grooming",
+          "name": "Top Salon Prime For Men services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-mens-grooming",
+          "packages": []
+        },
+        {
+          "id": "pune-massage-for-men",
+          "name": "Top Massage For Men services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-massage-for-men",
+          "packages": []
+        },
+        {
+          "id": "pune-women-hair-services",
+          "name": "Top Hair Studio For Women services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-women-hair-services",
+          "packages": []
+        },
+        {
+          "id": "pune-spa-at-home",
+          "name": "Top Spa For Women services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-spa-at-home",
+          "packages": []
+        },
+        {
+          "id": "pune-professional-kitchen-cleaning",
+          "name": "Top Kitchen Cleaning services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-professional-kitchen-cleaning",
+          "packages": []
+        },
+        {
+          "id": "pune-washing-machine-repair",
+          "name": "Top Washing Machine Repair services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-washing-machine-repair",
+          "packages": []
+        },
+        {
+          "id": "pune-salon-at-home",
+          "name": "Top Salon Prime For Women services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-salon-at-home",
+          "packages": []
+        },
+        {
+          "id": "pune-carpenters-density",
+          "name": "Top Carpenter services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-carpenters-density",
+          "packages": []
+        },
+        {
+          "id": "pune-painting-shp-fulfilment",
+          "name": "Rooms/ Walls Painting in Pune, India",
+          "url": "https://www.urbancompany.com/pune-painting-shp-fulfilment",
+          "packages": []
+        },
+        {
+          "id": "pune-gas-stove-repair",
+          "name": "Stove Service & Repair in Pune, India",
+          "url": "https://www.urbancompany.com/pune-gas-stove-repair",
+          "packages": []
+        },
+        {
+          "id": "pune-furniture-assembly",
+          "name": "Furniture Assembly in Pune, India",
+          "url": "https://www.urbancompany.com/pune-furniture-assembly",
+          "packages": []
+        },
+        {
+          "id": "pune-carpenters-flipkart",
+          "name": "Carpenters_flipkart in Pune, India",
+          "url": "https://www.urbancompany.com/pune-carpenters-flipkart",
+          "packages": []
+        }
+      ]
+    },
+    {
+      "name": "Salon Prime India: Premium At-Home Salon Services | Urban Company",
+      "url": "https://www.urbancompany.com/pune-salon-at-home",
+      "services": [
+        {
+          "id": "pune",
+          "name": "Pune",
+          "url": "https://www.urbancompany.com/pune",
+          "packages": []
+        },
+        {
+          "id": "pune-epc-stores-smarthome",
+          "name": "Native Smart Lock in Pune, India",
+          "url": "https://www.urbancompany.com/pune-epc-stores-smarthome",
+          "packages": []
+        },
+        {
+          "id": "pune-free-dc-facials",
+          "name": "Expert Counseling - Facials & Peels in Pune, India",
+          "url": "https://www.urbancompany.com/pune-free-dc-facials",
+          "packages": []
+        },
+        {
+          "id": "pune-epc-stores-vc",
+          "name": "Talk To Expert in Pune, India",
+          "url": "https://www.urbancompany.com/pune-epc-stores-vc",
+          "packages": []
+        },
+        {
+          "id": "pune-home-disinfection",
+          "name": "Disinfection Services in Pune, India",
+          "url": "https://www.urbancompany.com/pune-home-disinfection",
+          "packages": []
+        },
+        {
+          "id": "pune-insta-help",
+          "name": "Instahelp By Uc in Pune, India",
+          "url": "https://www.urbancompany.com/pune-insta-help",
+          "packages": []
+        },
+        {
+          "id": "pune-electrician-density",
+          "name": "Top Electrician services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-electrician-density",
+          "packages": []
+        },
+        {
+          "id": "pune-massage-for-men",
+          "name": "Top Massage For Men services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-massage-for-men",
+          "packages": []
+        },
+        {
+          "id": "pune-spa-at-home",
+          "name": "Top Spa For Women services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-spa-at-home",
+          "packages": []
+        },
+        {
+          "id": "pune-plumbers-density",
+          "name": "Top Plumber services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-plumbers-density",
+          "packages": []
+        },
+        {
+          "id": "pune-carpenters-density",
+          "name": "Top Carpenter services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-carpenters-density",
+          "packages": []
+        },
+        {
+          "id": "pune-women-hair-services",
+          "name": "Top Hair Studio For Women services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-women-hair-services",
+          "packages": []
+        },
+        {
+          "id": "pune-geyser-reapir",
+          "name": "Top Geyser Service & Repair services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-geyser-reapir",
+          "packages": []
+        },
+        {
+          "id": "pune-salon-luxe",
+          "name": "Top Salon Luxe services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-salon-luxe",
+          "packages": []
+        },
+        {
+          "id": "pune-carpenters-flipkart",
+          "name": "Carpenters_flipkart in Pune, India",
+          "url": "https://www.urbancompany.com/pune-carpenters-flipkart",
+          "packages": []
+        },
+        {
+          "id": "pune-painting-shp-fulfilment",
+          "name": "Rooms/ Walls Painting in Pune, India",
+          "url": "https://www.urbancompany.com/pune-painting-shp-fulfilment",
+          "packages": []
+        },
+        {
+          "id": "pune-gas-stove-repair",
+          "name": "Stove Service & Repair in Pune, India",
+          "url": "https://www.urbancompany.com/pune-gas-stove-repair",
+          "packages": []
+        },
+        {
+          "id": "pune-furniture-assembly",
+          "name": "Furniture Assembly in Pune, India",
+          "url": "https://www.urbancompany.com/pune-furniture-assembly",
+          "packages": []
+        },
+        {
+          "id": "pune-salon-at-home-yashwantrao-chavan-nagar",
+          "name": "Your Personal Salon at Home: Experience Urban Company's Salon Prime in India",
+          "url": "https://www.urbancompany.com/pune-salon-at-home-yashwantrao-chavan-nagar",
+          "packages": []
+        },
+        {
+          "id": "pune-salon-at-home-dhankawadi",
+          "name": "Your Personal Salon at Home: Experience Urban Company's Salon Prime in India",
+          "url": "https://www.urbancompany.com/pune-salon-at-home-dhankawadi",
+          "packages": []
+        },
+        {
+          "id": "pune-salon-at-home-kalas",
+          "name": "Your Personal Salon at Home: Experience Urban Company's Salon Prime in India",
+          "url": "https://www.urbancompany.com/pune-salon-at-home-kalas",
+          "packages": []
+        },
+        {
+          "id": "pune-salon-at-home-bhawani-peth",
+          "name": "Your Personal Salon at Home: Experience Urban Company's Salon Prime in India",
+          "url": "https://www.urbancompany.com/pune-salon-at-home-bhawani-peth",
+          "packages": []
+        },
+        {
+          "id": "pune-salon-at-home-vadgoan-sheri",
+          "name": "Your Personal Salon at Home: Experience Urban Company's Salon Prime in India",
+          "url": "https://www.urbancompany.com/pune-salon-at-home-vadgoan-sheri",
+          "packages": []
+        },
+        {
+          "id": "pune-salon-at-home-pune-cantonment",
+          "name": "Your Personal Salon at Home: Experience Urban Company's Salon Prime in India",
+          "url": "https://www.urbancompany.com/pune-salon-at-home-pune-cantonment",
+          "packages": []
+        },
+        {
+          "id": "pune-salon-at-home-chandan-nagar",
+          "name": "Your Personal Salon at Home: Experience Urban Company's Salon Prime in India",
+          "url": "https://www.urbancompany.com/pune-salon-at-home-chandan-nagar",
+          "packages": []
+        },
+        {
+          "id": "pune-salon-at-home-khadakwasla",
+          "name": "Your Personal Salon at Home: Experience Urban Company's Salon Prime in India",
+          "url": "https://www.urbancompany.com/pune-salon-at-home-khadakwasla",
+          "packages": []
+        },
+        {
+          "id": "pune-salon-at-home-erandwane",
+          "name": "Your Personal Salon at Home: Experience Urban Company's Salon Prime in India",
+          "url": "https://www.urbancompany.com/pune-salon-at-home-erandwane",
+          "packages": []
+        }
+      ]
+    },
+    {
+      "name": "Top Deep Bathroom Cleaning services in Pune, India at your home",
+      "url": "https://www.urbancompany.com/pune-professional-bathroom-cleaning",
+      "services": [
+        {
+          "id": "pune",
+          "name": "Pune",
+          "url": "https://www.urbancompany.com/pune",
+          "packages": []
+        },
+        {
+          "id": "pune-home-disinfection",
+          "name": "Disinfection Services in Pune, India",
+          "url": "https://www.urbancompany.com/pune-home-disinfection",
+          "packages": []
+        },
+        {
+          "id": "pune-epc-stores-smarthome",
+          "name": "Native Smart Lock in Pune, India",
+          "url": "https://www.urbancompany.com/pune-epc-stores-smarthome",
+          "packages": []
+        },
+        {
+          "id": "pune-free-dc-facials",
+          "name": "Expert Counseling - Facials & Peels in Pune, India",
+          "url": "https://www.urbancompany.com/pune-free-dc-facials",
+          "packages": []
+        },
+        {
+          "id": "pune-insta-help",
+          "name": "Instahelp By Uc in Pune, India",
+          "url": "https://www.urbancompany.com/pune-insta-help",
+          "packages": []
+        },
+        {
+          "id": "pune-epc-stores-vc",
+          "name": "Talk To Expert in Pune, India",
+          "url": "https://www.urbancompany.com/pune-epc-stores-vc",
+          "packages": []
+        },
+        {
+          "id": "pune-massage-for-men",
+          "name": "Top Massage For Men services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-massage-for-men",
+          "packages": []
+        },
+        {
+          "id": "pune-professional-home-cleaning",
+          "name": "Top Full Home/ By Room Cleaning services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-professional-home-cleaning",
+          "packages": []
+        },
+        {
+          "id": "pune-plumbers-density",
+          "name": "Top Plumber services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-plumbers-density",
+          "packages": []
+        },
+        {
+          "id": "pune-women-hair-services",
+          "name": "Top Hair Studio For Women services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-women-hair-services",
+          "packages": []
+        },
+        {
+          "id": "pune-geyser-reapir",
+          "name": "Top Geyser Service & Repair services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-geyser-reapir",
+          "packages": []
+        },
+        {
+          "id": "pune-spa-at-home",
+          "name": "Top Spa For Women services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-spa-at-home",
+          "packages": []
+        },
+        {
+          "id": "pune-carpenters-density",
+          "name": "Top Carpenter services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-carpenters-density",
+          "packages": []
+        },
+        {
+          "id": "pune-washing-machine-repair",
+          "name": "Top Washing Machine Repair services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-washing-machine-repair",
+          "packages": []
+        },
+        {
+          "id": "pune-painting-shp-fulfilment",
+          "name": "Rooms/ Walls Painting in Pune, India",
+          "url": "https://www.urbancompany.com/pune-painting-shp-fulfilment",
+          "packages": []
+        },
+        {
+          "id": "pune-furniture-assembly",
+          "name": "Furniture Assembly in Pune, India",
+          "url": "https://www.urbancompany.com/pune-furniture-assembly",
+          "packages": []
+        },
+        {
+          "id": "pune-carpenters-flipkart",
+          "name": "Carpenters_flipkart in Pune, India",
+          "url": "https://www.urbancompany.com/pune-carpenters-flipkart",
+          "packages": []
+        },
+        {
+          "id": "pune-gas-stove-repair",
+          "name": "Stove Service & Repair in Pune, India",
+          "url": "https://www.urbancompany.com/pune-gas-stove-repair",
+          "packages": []
+        }
+      ]
+    },
+    {
+      "name": "Top Spa For Women services in Pune, India at your home",
+      "url": "https://www.urbancompany.com/pune-spa-at-home",
+      "services": [
+        {
+          "id": "pune",
+          "name": "Pune",
+          "url": "https://www.urbancompany.com/pune",
+          "packages": []
+        },
+        {
+          "id": "pune-epc-stores-smarthome",
+          "name": "Native Smart Lock in Pune, India",
+          "url": "https://www.urbancompany.com/pune-epc-stores-smarthome",
+          "packages": []
+        },
+        {
+          "id": "pune-free-dc-facials",
+          "name": "Expert Counseling - Facials & Peels in Pune, India",
+          "url": "https://www.urbancompany.com/pune-free-dc-facials",
+          "packages": []
+        },
+        {
+          "id": "pune-insta-help",
+          "name": "Instahelp By Uc in Pune, India",
+          "url": "https://www.urbancompany.com/pune-insta-help",
+          "packages": []
+        },
+        {
+          "id": "pune-home-disinfection",
+          "name": "Disinfection Services in Pune, India",
+          "url": "https://www.urbancompany.com/pune-home-disinfection",
+          "packages": []
+        },
+        {
+          "id": "pune-epc-stores-vc",
+          "name": "Talk To Expert in Pune, India",
+          "url": "https://www.urbancompany.com/pune-epc-stores-vc",
+          "packages": []
+        },
+        {
+          "id": "pune-professional-kitchen-cleaning",
+          "name": "Top Kitchen Cleaning services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-professional-kitchen-cleaning",
+          "packages": []
+        },
+        {
+          "id": "pune-plumbers-density",
+          "name": "Top Plumber services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-plumbers-density",
+          "packages": []
+        },
+        {
+          "id": "pune-salon-luxe",
+          "name": "Top Salon Luxe services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-salon-luxe",
+          "packages": []
+        },
+        {
+          "id": "pune-washing-machine-repair",
+          "name": "Top Washing Machine Repair services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-washing-machine-repair",
+          "packages": []
+        },
+        {
+          "id": "pune-carpenters-density",
+          "name": "Top Carpenter services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-carpenters-density",
+          "packages": []
+        },
+        {
+          "id": "pune-electrician-density",
+          "name": "Top Electrician services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-electrician-density",
+          "packages": []
+        },
+        {
+          "id": "pune-professional-bathroom-cleaning",
+          "name": "Top Deep Bathroom Cleaning services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-professional-bathroom-cleaning",
+          "packages": []
+        },
+        {
+          "id": "pune-massage-for-men",
+          "name": "Top Massage For Men services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-massage-for-men",
+          "packages": []
+        },
+        {
+          "id": "pune-spa-at-home-balaji-nagar",
+          "name": "Spa For Women in Balaji Nagar, Pune, India",
+          "url": "https://www.urbancompany.com/pune-spa-at-home-balaji-nagar",
+          "packages": []
+        },
+        {
+          "id": "pune-spa-at-home-chandrabhaga-nagar-dhankawadi",
+          "name": "Spa For Women in Chandrabhaga Nagar, Dhankawadi, Pune, India",
+          "url": "https://www.urbancompany.com/pune-spa-at-home-chandrabhaga-nagar-dhankawadi",
+          "packages": []
+        },
+        {
+          "id": "pune-spa-at-home-ashoka-nagar-kharadi",
+          "name": "Spa For Women in Ashoka Nagar, Kharadi, Pune, India",
+          "url": "https://www.urbancompany.com/pune-spa-at-home-ashoka-nagar-kharadi",
+          "packages": []
+        },
+        {
+          "id": "pune-spa-at-home-ramkrishna-paramhans-nagar-kothrud",
+          "name": "Spa For Women in Ramkrishna Paramhans Nagar, Kothrud, Pune, India",
+          "url": "https://www.urbancompany.com/pune-spa-at-home-ramkrishna-paramhans-nagar-kothrud",
+          "packages": []
+        },
+        {
+          "id": "pune-spa-at-home-fatima-nagar-wanowrie",
+          "name": "Spa For Women in Fatima Nagar, Wanowrie, Pune, India",
+          "url": "https://www.urbancompany.com/pune-spa-at-home-fatima-nagar-wanowrie",
+          "packages": []
+        },
+        {
+          "id": "pune-spa-at-home-ambegaon-bk",
+          "name": "Spa For Women in Ambegaon BK, Pune, India",
+          "url": "https://www.urbancompany.com/pune-spa-at-home-ambegaon-bk",
+          "packages": []
+        },
+        {
+          "id": "pune-spa-at-home-karve-nagar",
+          "name": "Spa For Women in Karve Nagar, Pune, India",
+          "url": "https://www.urbancompany.com/pune-spa-at-home-karve-nagar",
+          "packages": []
+        },
+        {
+          "id": "pune-spa-at-home-padmavati",
+          "name": "Spa For Women in Padmavati, Pune, India",
+          "url": "https://www.urbancompany.com/pune-spa-at-home-padmavati",
+          "packages": []
+        },
+        {
+          "id": "pune-spa-at-home-sadhu-vasvani-nagar-aundh",
+          "name": "Spa For Women in Sadhu Vasvani Nagar, Aundh, Pune, India",
+          "url": "https://www.urbancompany.com/pune-spa-at-home-sadhu-vasvani-nagar-aundh",
+          "packages": []
+        },
+        {
+          "id": "pune-furniture-assembly",
+          "name": "Furniture Assembly in Pune, India",
+          "url": "https://www.urbancompany.com/pune-furniture-assembly",
+          "packages": []
+        },
+        {
+          "id": "pune-gas-stove-repair",
+          "name": "Stove Service & Repair in Pune, India",
+          "url": "https://www.urbancompany.com/pune-gas-stove-repair",
+          "packages": []
+        },
+        {
+          "id": "pune-carpenters-flipkart",
+          "name": "Carpenters_flipkart in Pune, India",
+          "url": "https://www.urbancompany.com/pune-carpenters-flipkart",
+          "packages": []
+        },
+        {
+          "id": "pune-painting-shp-fulfilment",
+          "name": "Rooms/ Walls Painting in Pune, India",
+          "url": "https://www.urbancompany.com/pune-painting-shp-fulfilment",
+          "packages": []
+        }
+      ]
+    },
+    {
+      "name": "Top Washing Machine Repair services in Pune, India at your home",
+      "url": "https://www.urbancompany.com/pune-washing-machine-repair",
+      "services": [
+        {
+          "id": "pune",
+          "name": "Pune",
+          "url": "https://www.urbancompany.com/pune",
+          "packages": []
+        },
+        {
+          "id": "pune-epc-stores-vc",
+          "name": "Talk To Expert in Pune, India",
+          "url": "https://www.urbancompany.com/pune-epc-stores-vc",
+          "packages": []
+        },
+        {
+          "id": "pune-epc-stores-smarthome",
+          "name": "Native Smart Lock in Pune, India",
+          "url": "https://www.urbancompany.com/pune-epc-stores-smarthome",
+          "packages": []
+        },
+        {
+          "id": "pune-insta-help",
+          "name": "Instahelp By Uc in Pune, India",
+          "url": "https://www.urbancompany.com/pune-insta-help",
+          "packages": []
+        },
+        {
+          "id": "pune-home-disinfection",
+          "name": "Disinfection Services in Pune, India",
+          "url": "https://www.urbancompany.com/pune-home-disinfection",
+          "packages": []
+        },
+        {
+          "id": "pune-free-dc-facials",
+          "name": "Expert Counseling - Facials & Peels in Pune, India",
+          "url": "https://www.urbancompany.com/pune-free-dc-facials",
+          "packages": []
+        },
+        {
+          "id": "pune-geyser-reapir",
+          "name": "Top Geyser Service & Repair services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-geyser-reapir",
+          "packages": []
+        },
+        {
+          "id": "pune-plumbers-density",
+          "name": "Top Plumber services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-plumbers-density",
+          "packages": []
+        },
+        {
+          "id": "pune-salon-luxe",
+          "name": "Top Salon Luxe services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-salon-luxe",
+          "packages": []
+        },
+        {
+          "id": "pune-mens-grooming",
+          "name": "Top Salon Prime For Men services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-mens-grooming",
+          "packages": []
+        },
+        {
+          "id": "pune-carpenters-density",
+          "name": "Top Carpenter services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-carpenters-density",
+          "packages": []
+        },
+        {
+          "id": "pune-massage-for-men",
+          "name": "Top Massage For Men services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-massage-for-men",
+          "packages": []
+        },
+        {
+          "id": "pune-salon-at-home",
+          "name": "Top Salon Prime For Women services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-salon-at-home",
+          "packages": []
+        },
+        {
+          "id": "pune-spa-at-home",
+          "name": "Top Spa For Women services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-spa-at-home",
+          "packages": []
+        },
+        {
+          "id": "pune-washing-machine-repair-ganesh-peth",
+          "name": "Washing Machine Repair in Ganesh Peth, Pune, India",
+          "url": "https://www.urbancompany.com/pune-washing-machine-repair-ganesh-peth",
+          "packages": []
+        },
+        {
+          "id": "pune-washing-machine-repair-sangamvadi",
+          "name": "Washing Machine Repair in Sangamvadi, Pune, India",
+          "url": "https://www.urbancompany.com/pune-washing-machine-repair-sangamvadi",
+          "packages": []
+        },
+        {
+          "id": "pune-washing-machine-repair-modi-colony",
+          "name": "Washing Machine Repair in Modi Colony, Pune, India",
+          "url": "https://www.urbancompany.com/pune-washing-machine-repair-modi-colony",
+          "packages": []
+        },
+        {
+          "id": "pune-washing-machine-repair-dhayari-phata",
+          "name": "Washing Machine Repair in Dhayari Phata, Pune, India",
+          "url": "https://www.urbancompany.com/pune-washing-machine-repair-dhayari-phata",
+          "packages": []
+        },
+        {
+          "id": "pune-washing-machine-repair-kalyani-nagar",
+          "name": "Washing Machine Repair in Kalyani Nagar, Pune, India",
+          "url": "https://www.urbancompany.com/pune-washing-machine-repair-kalyani-nagar",
+          "packages": []
+        },
+        {
+          "id": "pune-washing-machine-repair-hingne-khurd",
+          "name": "Washing Machine Repair in Hingne Khurd, Pune, India",
+          "url": "https://www.urbancompany.com/pune-washing-machine-repair-hingne-khurd",
+          "packages": []
+        },
+        {
+          "id": "pune-washing-machine-repair-somwar-peth",
+          "name": "Washing Machine Repair in Somwar Peth, Pune, India",
+          "url": "https://www.urbancompany.com/pune-washing-machine-repair-somwar-peth",
+          "packages": []
+        },
+        {
+          "id": "pune-washing-machine-repair-ambegaon-bk",
+          "name": "Washing Machine Repair in Ambegaon BK, Pune, India",
+          "url": "https://www.urbancompany.com/pune-washing-machine-repair-ambegaon-bk",
+          "packages": []
+        },
+        {
+          "id": "pune-painting-shp-fulfilment",
+          "name": "Rooms/ Walls Painting in Pune, India",
+          "url": "https://www.urbancompany.com/pune-painting-shp-fulfilment",
+          "packages": []
+        },
+        {
+          "id": "pune-furniture-assembly",
+          "name": "Furniture Assembly in Pune, India",
+          "url": "https://www.urbancompany.com/pune-furniture-assembly",
+          "packages": []
+        },
+        {
+          "id": "pune-gas-stove-repair",
+          "name": "Stove Service & Repair in Pune, India",
+          "url": "https://www.urbancompany.com/pune-gas-stove-repair",
+          "packages": []
+        },
+        {
+          "id": "pune-carpenters-flipkart",
+          "name": "Carpenters_flipkart in Pune, India",
+          "url": "https://www.urbancompany.com/pune-carpenters-flipkart",
+          "packages": []
+        }
+      ]
+    },
+    {
+      "name": "Top Water Purifier Service & Installation services in Pune, India at your home",
+      "url": "https://www.urbancompany.com/pune-pureit-ro-repair",
+      "services": [
+        {
+          "id": "pune",
+          "name": "Pune",
+          "url": "https://www.urbancompany.com/pune",
+          "packages": []
+        },
+        {
+          "id": "pune-home-disinfection",
+          "name": "Disinfection Services in Pune, India",
+          "url": "https://www.urbancompany.com/pune-home-disinfection",
+          "packages": []
+        },
+        {
+          "id": "pune-epc-stores-smarthome",
+          "name": "Native Smart Lock in Pune, India",
+          "url": "https://www.urbancompany.com/pune-epc-stores-smarthome",
+          "packages": []
+        },
+        {
+          "id": "pune-epc-stores-vc",
+          "name": "Talk To Expert in Pune, India",
+          "url": "https://www.urbancompany.com/pune-epc-stores-vc",
+          "packages": []
+        },
+        {
+          "id": "pune-insta-help",
+          "name": "Instahelp By Uc in Pune, India",
+          "url": "https://www.urbancompany.com/pune-insta-help",
+          "packages": []
+        },
+        {
+          "id": "pune-free-dc-facials",
+          "name": "Expert Counseling - Facials & Peels in Pune, India",
+          "url": "https://www.urbancompany.com/pune-free-dc-facials",
+          "packages": []
+        },
+        {
+          "id": "pune-washing-machine-repair",
+          "name": "Top Washing Machine Repair services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-washing-machine-repair",
+          "packages": []
+        },
+        {
+          "id": "pune-massage-for-men",
+          "name": "Top Massage For Men services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-massage-for-men",
+          "packages": []
+        },
+        {
+          "id": "pune-women-hair-services",
+          "name": "Top Hair Studio For Women services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-women-hair-services",
+          "packages": []
+        },
+        {
+          "id": "pune-professional-kitchen-cleaning",
+          "name": "Top Kitchen Cleaning services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-professional-kitchen-cleaning",
+          "packages": []
+        },
+        {
+          "id": "pune-plumbers-density",
+          "name": "Top Plumber services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-plumbers-density",
+          "packages": []
+        },
+        {
+          "id": "pune-electrician-density",
+          "name": "Top Electrician services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-electrician-density",
+          "packages": []
+        },
+        {
+          "id": "pune-carpenters-density",
+          "name": "Top Carpenter services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-carpenters-density",
+          "packages": []
+        },
+        {
+          "id": "pune-professional-bathroom-cleaning",
+          "name": "Top Deep Bathroom Cleaning services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-professional-bathroom-cleaning",
+          "packages": []
+        },
+        {
+          "id": "pune-ro-repair-range-hills",
+          "name": "Water Purifier Service & Installation in Range Hills, Pune, India",
+          "url": "https://www.urbancompany.com/pune-ro-repair-range-hills",
+          "packages": []
+        },
+        {
+          "id": "pune-ro-repair-balewadi",
+          "name": "Water Purifier Service & Installation in Balewadi, Pune, India",
+          "url": "https://www.urbancompany.com/pune-ro-repair-balewadi",
+          "packages": []
+        },
+        {
+          "id": "pune-ro-repair-shivane",
+          "name": "Water Purifier Service & Installation in Shivane, Pune, India",
+          "url": "https://www.urbancompany.com/pune-ro-repair-shivane",
+          "packages": []
+        },
+        {
+          "id": "pune-ro-repair-shewalwadi",
+          "name": "Water Purifier Service & Installation in Shewalwadi, Pune, India",
+          "url": "https://www.urbancompany.com/pune-ro-repair-shewalwadi",
+          "packages": []
+        },
+        {
+          "id": "pune-ro-repair-kondhwa",
+          "name": "Water Purifier Service & Installation in Kondhwa, Pune, India",
+          "url": "https://www.urbancompany.com/pune-ro-repair-kondhwa",
+          "packages": []
+        },
+        {
+          "id": "pune-carpenters-flipkart",
+          "name": "Carpenters_flipkart in Pune, India",
+          "url": "https://www.urbancompany.com/pune-carpenters-flipkart",
+          "packages": []
+        },
+        {
+          "id": "pune-gas-stove-repair",
+          "name": "Stove Service & Repair in Pune, India",
+          "url": "https://www.urbancompany.com/pune-gas-stove-repair",
+          "packages": []
+        },
+        {
+          "id": "pune-painting-shp-fulfilment",
+          "name": "Rooms/ Walls Painting in Pune, India",
+          "url": "https://www.urbancompany.com/pune-painting-shp-fulfilment",
+          "packages": []
+        },
+        {
+          "id": "pune-furniture-assembly",
+          "name": "Furniture Assembly in Pune, India",
+          "url": "https://www.urbancompany.com/pune-furniture-assembly",
+          "packages": []
+        }
+      ]
+    },
+    {
+      "name": "Top Refrigerator Repair services in Pune, India at your home",
+      "url": "https://www.urbancompany.com/pune-refrigerator-repair",
+      "services": [
+        {
+          "id": "pune",
+          "name": "Pune",
+          "url": "https://www.urbancompany.com/pune",
+          "packages": []
+        },
+        {
+          "id": "pune-epc-stores-smarthome",
+          "name": "Native Smart Lock in Pune, India",
+          "url": "https://www.urbancompany.com/pune-epc-stores-smarthome",
+          "packages": []
+        },
+        {
+          "id": "pune-home-disinfection",
+          "name": "Disinfection Services in Pune, India",
+          "url": "https://www.urbancompany.com/pune-home-disinfection",
+          "packages": []
+        },
+        {
+          "id": "pune-epc-stores-vc",
+          "name": "Talk To Expert in Pune, India",
+          "url": "https://www.urbancompany.com/pune-epc-stores-vc",
+          "packages": []
+        },
+        {
+          "id": "pune-free-dc-facials",
+          "name": "Expert Counseling - Facials & Peels in Pune, India",
+          "url": "https://www.urbancompany.com/pune-free-dc-facials",
+          "packages": []
+        },
+        {
+          "id": "pune-insta-help",
+          "name": "Instahelp By Uc in Pune, India",
+          "url": "https://www.urbancompany.com/pune-insta-help",
+          "packages": []
+        },
+        {
+          "id": "pune-mens-grooming",
+          "name": "Top Salon Prime For Men services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-mens-grooming",
+          "packages": []
+        },
+        {
+          "id": "pune-professional-home-cleaning",
+          "name": "Top Full Home/ By Room Cleaning services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-professional-home-cleaning",
+          "packages": []
+        },
+        {
+          "id": "pune-salon-luxe",
+          "name": "Top Salon Luxe services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-salon-luxe",
+          "packages": []
+        },
+        {
+          "id": "pune-spa-at-home",
+          "name": "Top Spa For Women services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-spa-at-home",
+          "packages": []
+        },
+        {
+          "id": "pune-electrician-density",
+          "name": "Top Electrician services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-electrician-density",
+          "packages": []
+        },
+        {
+          "id": "pune-professional-bathroom-cleaning",
+          "name": "Top Deep Bathroom Cleaning services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-professional-bathroom-cleaning",
+          "packages": []
+        },
+        {
+          "id": "pune-plumbers-density",
+          "name": "Top Plumber services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-plumbers-density",
+          "packages": []
+        },
+        {
+          "id": "pune-refrigerator-repair-gokhalenagar",
+          "name": "Refrigerator Repair in Gokhalenagar, Pune, India",
+          "url": "https://www.urbancompany.com/pune-refrigerator-repair-gokhalenagar",
+          "packages": []
+        },
+        {
+          "id": "pune-refrigerator-repair",
+          "name": "Refrigerator Repair in Pune, India",
+          "url": "https://www.urbancompany.com/pune-refrigerator-repair",
+          "packages": []
+        },
+        {
+          "id": "pune-refrigerator-repair-dhanori",
+          "name": "Refrigerator Repair in Dhanori, Pune, India",
+          "url": "https://www.urbancompany.com/pune-refrigerator-repair-dhanori",
+          "packages": []
+        },
+        {
+          "id": "pune-refrigerator-repair-guruwar-peth",
+          "name": "Refrigerator Repair in Guruwar Peth, Pune, India",
+          "url": "https://www.urbancompany.com/pune-refrigerator-repair-guruwar-peth",
+          "packages": []
+        },
+        {
+          "id": "pune-refrigerator-repair-navi-peth-sadashiv-peth",
+          "name": "Refrigerator Repair in Navi Peth, Sadashiv Peth, Pune, India",
+          "url": "https://www.urbancompany.com/pune-refrigerator-repair-navi-peth-sadashiv-peth",
+          "packages": []
+        },
+        {
+          "id": "pune-refrigerator-repair-subhash-nagar-sadashiv-peth",
+          "name": "Refrigerator Repair in Subhash Nagar, Sadashiv Peth, Pune, India",
+          "url": "https://www.urbancompany.com/pune-refrigerator-repair-subhash-nagar-sadashiv-peth",
+          "packages": []
+        },
+        {
+          "id": "pune-refrigerator-repair-manik-baug-anand-nagar",
+          "name": "Refrigerator Repair in Manik Baug, Anand Nagar, Pune, India",
+          "url": "https://www.urbancompany.com/pune-refrigerator-repair-manik-baug-anand-nagar",
+          "packages": []
+        },
+        {
+          "id": "pune-refrigerator-repair-warje",
+          "name": "Refrigerator Repair in Warje, Pune, India",
+          "url": "https://www.urbancompany.com/pune-refrigerator-repair-warje",
+          "packages": []
+        },
+        {
+          "id": "pune-carpenters-flipkart",
+          "name": "Carpenters_flipkart in Pune, India",
+          "url": "https://www.urbancompany.com/pune-carpenters-flipkart",
+          "packages": []
+        },
+        {
+          "id": "pune-furniture-assembly",
+          "name": "Furniture Assembly in Pune, India",
+          "url": "https://www.urbancompany.com/pune-furniture-assembly",
+          "packages": []
+        },
+        {
+          "id": "pune-painting-shp-fulfilment",
+          "name": "Rooms/ Walls Painting in Pune, India",
+          "url": "https://www.urbancompany.com/pune-painting-shp-fulfilment",
+          "packages": []
+        },
+        {
+          "id": "pune-gas-stove-repair",
+          "name": "Stove Service & Repair in Pune, India",
+          "url": "https://www.urbancompany.com/pune-gas-stove-repair",
+          "packages": []
+        }
+      ]
+    },
+    {
+      "name": "Top Microwave Repair services in Pune, India at your home",
+      "url": "https://www.urbancompany.com/pune-microwave-repair",
+      "services": [
+        {
+          "id": "pune",
+          "name": "Pune",
+          "url": "https://www.urbancompany.com/pune",
+          "packages": []
+        },
+        {
+          "id": "pune-epc-stores-vc",
+          "name": "Talk To Expert in Pune, India",
+          "url": "https://www.urbancompany.com/pune-epc-stores-vc",
+          "packages": []
+        },
+        {
+          "id": "pune-insta-help",
+          "name": "Instahelp By Uc in Pune, India",
+          "url": "https://www.urbancompany.com/pune-insta-help",
+          "packages": []
+        },
+        {
+          "id": "pune-epc-stores-smarthome",
+          "name": "Native Smart Lock in Pune, India",
+          "url": "https://www.urbancompany.com/pune-epc-stores-smarthome",
+          "packages": []
+        },
+        {
+          "id": "pune-free-dc-facials",
+          "name": "Expert Counseling - Facials & Peels in Pune, India",
+          "url": "https://www.urbancompany.com/pune-free-dc-facials",
+          "packages": []
+        },
+        {
+          "id": "pune-home-disinfection",
+          "name": "Disinfection Services in Pune, India",
+          "url": "https://www.urbancompany.com/pune-home-disinfection",
+          "packages": []
+        },
+        {
+          "id": "pune-professional-kitchen-cleaning",
+          "name": "Top Kitchen Cleaning services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-professional-kitchen-cleaning",
+          "packages": []
+        },
+        {
+          "id": "pune-professional-home-cleaning",
+          "name": "Top Full Home/ By Room Cleaning services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-professional-home-cleaning",
+          "packages": []
+        },
+        {
+          "id": "pune-salon-luxe",
+          "name": "Top Salon Luxe services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-salon-luxe",
+          "packages": []
+        },
+        {
+          "id": "pune-plumbers-density",
+          "name": "Top Plumber services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-plumbers-density",
+          "packages": []
+        },
+        {
+          "id": "pune-washing-machine-repair",
+          "name": "Top Washing Machine Repair services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-washing-machine-repair",
+          "packages": []
+        },
+        {
+          "id": "pune-carpenters-density",
+          "name": "Top Carpenter services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-carpenters-density",
+          "packages": []
+        },
+        {
+          "id": "pune-electrician-density",
+          "name": "Top Electrician services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-electrician-density",
+          "packages": []
+        },
+        {
+          "id": "pune-mens-grooming",
+          "name": "Top Salon Prime For Men services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-mens-grooming",
+          "packages": []
+        },
+        {
+          "id": "pune-painting-shp-fulfilment",
+          "name": "Rooms/ Walls Painting in Pune, India",
+          "url": "https://www.urbancompany.com/pune-painting-shp-fulfilment",
+          "packages": []
+        },
+        {
+          "id": "pune-gas-stove-repair",
+          "name": "Stove Service & Repair in Pune, India",
+          "url": "https://www.urbancompany.com/pune-gas-stove-repair",
+          "packages": []
+        },
+        {
+          "id": "pune-carpenters-flipkart",
+          "name": "Carpenters_flipkart in Pune, India",
+          "url": "https://www.urbancompany.com/pune-carpenters-flipkart",
+          "packages": []
+        },
+        {
+          "id": "pune-furniture-assembly",
+          "name": "Furniture Assembly in Pune, India",
+          "url": "https://www.urbancompany.com/pune-furniture-assembly",
+          "packages": []
+        },
+        {
+          "id": "pune-microwave-repair-deccan-gymkhana",
+          "name": "Microwave Repair in Deccan Gymkhana, Pune, India",
+          "url": "https://www.urbancompany.com/pune-microwave-repair-deccan-gymkhana",
+          "packages": []
+        },
+        {
+          "id": "pune-microwave-repair-bopkhel",
+          "name": "Microwave Repair in Bopkhel, Pune, India",
+          "url": "https://www.urbancompany.com/pune-microwave-repair-bopkhel",
+          "packages": []
+        },
+        {
+          "id": "pune-microwave-repair-modi-colony",
+          "name": "Microwave Repair in Modi Colony, Pune, India",
+          "url": "https://www.urbancompany.com/pune-microwave-repair-modi-colony",
+          "packages": []
+        },
+        {
+          "id": "pune-microwave-repair-sadashiv-peth",
+          "name": "Microwave Repair in Sadashiv Peth, Pune, India",
+          "url": "https://www.urbancompany.com/pune-microwave-repair-sadashiv-peth",
+          "packages": []
+        },
+        {
+          "id": "pune-microwave-repair-subhas-nagar-hadapsar",
+          "name": "Microwave Repair in Subhas Nagar, Hadapsar, Pune, India",
+          "url": "https://www.urbancompany.com/pune-microwave-repair-subhas-nagar-hadapsar",
+          "packages": []
+        },
+        {
+          "id": "pune-microwave-repair-shivajinagar",
+          "name": "Microwave Repair in Shivajinagar, Pune, India",
+          "url": "https://www.urbancompany.com/pune-microwave-repair-shivajinagar",
+          "packages": []
+        },
+        {
+          "id": "pune-microwave-repair-warje-malwadi",
+          "name": "Microwave Repair in Warje Malwadi, Pune, India",
+          "url": "https://www.urbancompany.com/pune-microwave-repair-warje-malwadi",
+          "packages": []
+        },
+        {
+          "id": "pune-microwave-repair-shewalwadi",
+          "name": "Microwave Repair in Shewalwadi, Pune, India",
+          "url": "https://www.urbancompany.com/pune-microwave-repair-shewalwadi",
+          "packages": []
+        },
+        {
+          "id": "pune-microwave-repair-mundhwa",
+          "name": "Microwave Repair in Mundhwa, Pune, India",
+          "url": "https://www.urbancompany.com/pune-microwave-repair-mundhwa",
+          "packages": []
+        }
+      ]
+    },
+    {
+      "name": "Top Plumber services in Pune, India at your home",
+      "url": "https://www.urbancompany.com/pune-plumbers-density",
+      "services": [
+        {
+          "id": "pune",
+          "name": "Pune",
+          "url": "https://www.urbancompany.com/pune",
+          "packages": []
+        },
+        {
+          "id": "pune-plumbers-density",
+          "name": "Plumber in Pune",
+          "url": "https://www.urbancompany.com/pune-plumbers-density",
+          "packages": []
+        },
+        {
+          "id": "pune-insta-help",
+          "name": "Instahelp By Uc in Pune, India",
+          "url": "https://www.urbancompany.com/pune-insta-help",
+          "packages": []
+        },
+        {
+          "id": "pune-home-disinfection",
+          "name": "Disinfection Services in Pune, India",
+          "url": "https://www.urbancompany.com/pune-home-disinfection",
+          "packages": []
+        },
+        {
+          "id": "pune-epc-stores-vc",
+          "name": "Talk To Expert in Pune, India",
+          "url": "https://www.urbancompany.com/pune-epc-stores-vc",
+          "packages": []
+        },
+        {
+          "id": "pune-epc-stores-smarthome",
+          "name": "Native Smart Lock in Pune, India",
+          "url": "https://www.urbancompany.com/pune-epc-stores-smarthome",
+          "packages": []
+        },
+        {
+          "id": "pune-free-dc-facials",
+          "name": "Expert Counseling - Facials & Peels in Pune, India",
+          "url": "https://www.urbancompany.com/pune-free-dc-facials",
+          "packages": []
+        },
+        {
+          "id": "pune-professional-bathroom-cleaning",
+          "name": "Top Deep Bathroom Cleaning services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-professional-bathroom-cleaning",
+          "packages": []
+        },
+        {
+          "id": "pune-washing-machine-repair",
+          "name": "Top Washing Machine Repair services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-washing-machine-repair",
+          "packages": []
+        },
+        {
+          "id": "pune-salon-at-home",
+          "name": "Top Salon Prime For Women services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-salon-at-home",
+          "packages": []
+        },
+        {
+          "id": "pune-massage-for-men",
+          "name": "Top Massage For Men services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-massage-for-men",
+          "packages": []
+        },
+        {
+          "id": "pune-mens-grooming",
+          "name": "Top Salon Prime For Men services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-mens-grooming",
+          "packages": []
+        },
+        {
+          "id": "pune-geyser-reapir",
+          "name": "Top Geyser Service & Repair services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-geyser-reapir",
+          "packages": []
+        },
+        {
+          "id": "pune-spa-at-home",
+          "name": "Top Spa For Women services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-spa-at-home",
+          "packages": []
+        },
+        {
+          "id": "pune-women-hair-services",
+          "name": "Top Hair Studio For Women services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-women-hair-services",
+          "packages": []
+        },
+        {
+          "id": "pune-furniture-assembly",
+          "name": "Furniture Assembly in Pune, India",
+          "url": "https://www.urbancompany.com/pune-furniture-assembly",
+          "packages": []
+        },
+        {
+          "id": "pune-painting-shp-fulfilment",
+          "name": "Rooms/ Walls Painting in Pune, India",
+          "url": "https://www.urbancompany.com/pune-painting-shp-fulfilment",
+          "packages": []
+        },
+        {
+          "id": "pune-carpenters-flipkart",
+          "name": "Carpenters_flipkart in Pune, India",
+          "url": "https://www.urbancompany.com/pune-carpenters-flipkart",
+          "packages": []
+        },
+        {
+          "id": "pune-gas-stove-repair",
+          "name": "Stove Service & Repair in Pune, India",
+          "url": "https://www.urbancompany.com/pune-gas-stove-repair",
+          "packages": []
+        }
+      ]
+    },
+    {
+      "name": "Top Electrician services in Pune, India at your home",
+      "url": "https://www.urbancompany.com/pune-electrician-density",
+      "services": [
+        {
+          "id": "pune",
+          "name": "Pune",
+          "url": "https://www.urbancompany.com/pune",
+          "packages": []
+        },
+        {
+          "id": "pune-electrician-density",
+          "name": "Electrician in Pune",
+          "url": "https://www.urbancompany.com/pune-electrician-density",
+          "packages": []
+        },
+        {
+          "id": "pune-free-dc-facials",
+          "name": "Expert Counseling - Facials & Peels in Pune, India",
+          "url": "https://www.urbancompany.com/pune-free-dc-facials",
+          "packages": []
+        },
+        {
+          "id": "pune-insta-help",
+          "name": "Instahelp By Uc in Pune, India",
+          "url": "https://www.urbancompany.com/pune-insta-help",
+          "packages": []
+        },
+        {
+          "id": "pune-home-disinfection",
+          "name": "Disinfection Services in Pune, India",
+          "url": "https://www.urbancompany.com/pune-home-disinfection",
+          "packages": []
+        },
+        {
+          "id": "pune-epc-stores-smarthome",
+          "name": "Native Smart Lock in Pune, India",
+          "url": "https://www.urbancompany.com/pune-epc-stores-smarthome",
+          "packages": []
+        },
+        {
+          "id": "pune-epc-stores-vc",
+          "name": "Talk To Expert in Pune, India",
+          "url": "https://www.urbancompany.com/pune-epc-stores-vc",
+          "packages": []
+        },
+        {
+          "id": "pune-professional-kitchen-cleaning",
+          "name": "Top Kitchen Cleaning services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-professional-kitchen-cleaning",
+          "packages": []
+        },
+        {
+          "id": "pune-geyser-reapir",
+          "name": "Top Geyser Service & Repair services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-geyser-reapir",
+          "packages": []
+        },
+        {
+          "id": "pune-massage-for-men",
+          "name": "Top Massage For Men services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-massage-for-men",
+          "packages": []
+        },
+        {
+          "id": "pune-salon-luxe",
+          "name": "Top Salon Luxe services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-salon-luxe",
+          "packages": []
+        },
+        {
+          "id": "pune-plumbers-density",
+          "name": "Top Plumber services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-plumbers-density",
+          "packages": []
+        },
+        {
+          "id": "pune-spa-at-home",
+          "name": "Top Spa For Women services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-spa-at-home",
+          "packages": []
+        },
+        {
+          "id": "pune-salon-at-home",
+          "name": "Top Salon Prime For Women services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-salon-at-home",
+          "packages": []
+        },
+        {
+          "id": "pune-professional-home-cleaning",
+          "name": "Top Full Home/ By Room Cleaning services in Pune, India at your home",
+          "url": "https://www.urbancompany.com/pune-professional-home-cleaning",
+          "packages": []
+        },
+        {
+          "id": "pune-gas-stove-repair",
+          "name": "Stove Service & Repair in Pune, India",
+          "url": "https://www.urbancompany.com/pune-gas-stove-repair",
+          "packages": []
+        },
+        {
+          "id": "pune-furniture-assembly",
+          "name": "Furniture Assembly in Pune, India",
+          "url": "https://www.urbancompany.com/pune-furniture-assembly",
+          "packages": []
+        },
+        {
+          "id": "pune-carpenters-flipkart",
+          "name": "Carpenters_flipkart in Pune, India",
+          "url": "https://www.urbancompany.com/pune-carpenters-flipkart",
+          "packages": []
+        },
+        {
+          "id": "pune-painting-shp-fulfilment",
+          "name": "Rooms/ Walls Painting in Pune, India",
+          "url": "https://www.urbancompany.com/pune-painting-shp-fulfilment",
+          "packages": []
+        }
+      ]
+    }
+  ]
+}

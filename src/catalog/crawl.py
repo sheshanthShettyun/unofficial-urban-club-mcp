@@ -146,7 +146,7 @@ class Crawler:
     def _record(
         self, page: ExtractedPage, raw: dict, categories: dict[str, _Category]
     ) -> None:
-        kind = classify(page)
+        kind = classify(page, self.city)
         if kind == "category":
             category = categories.setdefault(
                 page.url, _Category(name=_label(page), url=page.url)
