@@ -13,6 +13,7 @@ from pathlib import Path
 from playwright.async_api import async_playwright
 
 from .. import config
+from .browser_cookies import find_cookie_db, read_domain_cookies
 
 HOME_URL = "https://www.urbancompany.com/"
 
@@ -66,6 +67,17 @@ class UrbanAuth:
             self.context = await self.browser.new_context()
 
         self.page = await self.context.new_page()
+        # Reuse the user's browser login when one exists (cookie gateway).
+        db = config.cookie_db() or (
+            find_cookie_db() if config.import_browser_cookies() else None
+        )
+        if db and db.exists():
+            cookies = read_domain_cookies(db)
+            if cookies:
+                await self.context.add_cookies(cookies)
+                self._log(
+                    f"Imported {len(cookies)} Urban Company cookies from {db.parent.name}."
+                )
         if self.headless:
             # The logic is text-driven; images/media/fonts only cost time.
             await self.page.route("**/*", _block_heavy_assets)

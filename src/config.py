@@ -27,3 +27,12 @@ def headless() -> bool:
 
 def serve_sse() -> bool:
     return os.environ.get("SERVE_HTTPS", "").lower() == "true"
+
+
+def cookie_db() -> Path | None:
+    raw = os.environ.get("UC_COOKIE_DB")
+    return Path(raw).expanduser() if raw else None
+
+
+def import_browser_cookies() -> bool:
+    return os.environ.get("UC_COOKIE_IMPORT", "true").lower() == "true"
