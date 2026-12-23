@@ -79,16 +79,24 @@ SHEET_TEXT_JS = """
 }
 """
 
-CLICK_TEXT_JS = """
-(name) => {
-  const target = name.toLowerCase();
+COORDS_FOR_TEXT_JS = """
+(text) => {
+  const target = text.toLowerCase();
   const els = [...document.querySelectorAll('[role="button"], button, a[href], div, p, span')]
     .map(el => ({ el, text: (el.innerText || '').trim().toLowerCase() }))
     .filter(x => x.text && (x.text === target || x.text.startsWith(target)))
-    .sort((a, b) => a.el.querySelectorAll('*').length - b.el.querySelectorAll('*').length);
-  if (!els.length) return false;
-  els[0].el.click();
-  return true;
+    .sort((a, b) => {
+      // Exact labels first, then the smallest element carrying the text.
+      const exact = (a.text === target ? 0 : 1) - (b.text === target ? 0 : 1);
+      if (exact) return exact;
+      return a.el.querySelectorAll('*').length - b.el.querySelectorAll('*').length;
+    });
+  const el = els.length ? els[0].el : null;
+  if (!el) return null;
+  el.scrollIntoView({ block: 'center' });
+  const r = el.getBoundingClientRect();
+  if (!r.width || !r.height || r.y < 0 || r.y > window.innerHeight) return null;
+  return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
 }
 """
 
@@ -114,17 +122,19 @@ OPEN_PACKAGE_JS = """
     .filter(d => {
       const t = (d.innerText || '').toLowerCase().trim();
       const firstLine = t.split('\\n')[0].trim();
-      return firstLine === target && t.includes('₹') && t.length < 800
-        && d.querySelector('button, [role="button"]');
+      return firstLine === target && t.includes('₹') && t.length < 800;
     })
     .sort((a, b) => a.innerText.length - b.innerText.length);
-  const card = cards[0];
-  if (!card) return false;
-  const view = [...card.querySelectorAll('button, [role="button"]')]
-    .find(b => /view details/i.test(b.innerText || ''));
-  if (!view) return false;
-  view.click();
-  return true;
+  for (const card of cards) {
+    const view = [...card.querySelectorAll('button, [role="button"]')]
+      .find(b => /view details/i.test(b.innerText || ''));
+    if (!view) continue;
+    view.scrollIntoView({ block: 'center' });
+    const r = view.getBoundingClientRect();
+    if (!r.width || !r.height || r.y < 0 || r.y > window.innerHeight) continue;
+    return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+  }
+  return null;
 }
 """
 
@@ -153,21 +163,110 @@ ADD_BUTTON_COORDS_JS = """
 }
 """
 
-SHEET_OPEN_JS = """
+_SHEET_PREDICATE = """
 (name) => {
-  const target = name.toLowerCase();
+  const target = (name || '').toLowerCase();
   return [...document.querySelectorAll('div')].some(d => {
+    const style = getComputedStyle(d);
+    const r = d.getBoundingClientRect();
+    if (style.position !== 'fixed' || r.height < innerHeight * 0.5 || r.width < 300) {
+      return false;
+    }
+    if (parseInt(style.zIndex || '0', 10) <= 100) return false;
     const t = (d.innerText || '').toLowerCase();
-    return t.includes(target) && t.includes('₹') && t.length > 1000 && t.length < 8000
-      && [...d.querySelectorAll('[role="button"], button')]
-        .some(b => (b.innerText || '').trim().toLowerCase() === 'add');
+    if (target && !t.includes(target)) return false;
+    if (!t.includes('₹')) return false;
+    return [...d.querySelectorAll('button, [role="button"]')]
+      .some(b => (b.innerText || '').trim().toLowerCase() === 'done');
   });
 }
 """
 
+SHEET_OPEN_JS = _SHEET_PREDICATE
+
+SHEET_CLOSED_JS = f"""
+(name) => !({_SHEET_PREDICATE})(name)
+"""
+
+# Marks the open bottom sheet so later steps can scope to it, and returns a
+# bounded slice of its text for the caller.
+SHEET_ROOT_JS = """
+() => {
+  const roots = [...document.querySelectorAll('div')].filter(d => {
+    const style = getComputedStyle(d);
+    const r = d.getBoundingClientRect();
+    if (style.position !== 'fixed' || r.height < innerHeight * 0.5 || r.width < 300) {
+      return false;
+    }
+    if (parseInt(style.zIndex || '0', 10) <= 100) return false;
+    if (!(d.innerText || '').includes('₹')) return false;
+    return [...d.querySelectorAll('button, [role="button"]')]
+      .some(b => (b.innerText || '').trim().toLowerCase() === 'done');
+  });
+  if (!roots.length) return null;
+  roots.sort((a, b) => {
+    const za = parseInt(getComputedStyle(a).zIndex || '0', 10);
+    const zb = parseInt(getComputedStyle(b).zIndex || '0', 10);
+    if (za !== zb) return zb - za;
+    return a.innerText.length - b.innerText.length;
+  });
+  const root = roots[0];
+  root.setAttribute('data-uc-sheet', '1');
+  return root.innerText.replace(/\\n+/g, ' | ').slice(0, 500);
+}
+"""
+
+# The variant card in the sheet matching `name`: either an Add button to click
+# or a quantity stepper (already in the cart). Coordinates are re-measured on
+# every call, right before the click. The ancestor walk stops at the first
+# level carrying a control so it never reports a sibling card's stepper.
+VARIANT_JS = """
+(name) => {
+  const root = document.querySelector('[data-uc-sheet]');
+  if (!root) return null;
+  const target = name.toLowerCase();
+  const nameEls = [...root.querySelectorAll('*')]
+    .filter(el => (el.innerText || '').trim().toLowerCase() === target)
+    .sort((a, b) => a.querySelectorAll('*').length - b.querySelectorAll('*').length);
+  for (const el of nameEls) {
+    let p = el;
+    for (let i = 0; i < 8 && p && p !== root; i++, p = p.parentElement) {
+      const buttons = [...p.querySelectorAll('button, [role="button"]')];
+      const add = buttons.find(b => (b.innerText || '').trim().toLowerCase() === 'add');
+      const qtyEl = [...p.querySelectorAll('[aria-label]')].find(
+        e => /items present in your cart is/i.test(e.getAttribute('aria-label') || ''));
+      if (!add && !qtyEl) continue;
+      if (qtyEl) {
+        // A stepper only counts when this level is one card, not the whole row.
+        const prices = ((p.innerText || '').match(/₹/g) || []).length;
+        if (prices > 2) return null;
+        const qty = parseInt((qtyEl.innerText || '').trim(), 10);
+        return { kind: 'stepper', qty: isNaN(qty) ? null : qty };
+      }
+      add.scrollIntoView({ block: 'center' });
+      const r = add.getBoundingClientRect();
+      if (!r.width || !r.height || r.y < 0 || r.y > window.innerHeight) return null;
+      return { kind: 'add', qty: null, x: r.x + r.width / 2, y: r.y + r.height / 2 };
+    }
+  }
+  return null;
+}
+"""
+
+CART_BAR_JS = """
+() => [...document.querySelectorAll('div, p, span, button, a, [role="button"]')]
+  .some(el => {
+    if (el.closest('script, style, noscript')) return false;
+    if (!/^view cart$/i.test((el.innerText || '').trim())) return false;
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0;
+  })
+"""
+
 DONE_COORDS_JS = """
 () => {
-  const els = [...document.querySelectorAll('[role="button"], button')]
+  const root = document.querySelector('[data-uc-sheet]') || document;
+  const els = [...root.querySelectorAll('[role="button"], button')]
     .filter(b => (b.innerText || '').trim().toLowerCase() === 'done');
   const el = els.find(b => {
     const r = b.getBoundingClientRect();
@@ -367,61 +466,150 @@ class BrowseService(BaseService):
         return hits
 
     async def open_category(self, name: str) -> str:
-        """Navigate to the first anchor whose text or URL matches `name`."""
+        """Navigate to the first anchor whose text or URL matches `name`.
+
+        The React shell renders anchors after domcontentloaded, so re-list a
+        few times before giving up.
+        """
         token = name.lower()
-        for hit in await self.list_services():
-            if token in hit.name.lower() or token in hit.url.lower():
-                await self.page.goto(hit.url, wait_until="domcontentloaded", timeout=60000)
-                return self.page.url
+        for _attempt in range(5):
+            for hit in await self.list_services():
+                if token in hit.name.lower() or token in hit.url.lower():
+                    await self.page.goto(
+                        hit.url, wait_until="domcontentloaded", timeout=60000
+                    )
+                    # Let the React shell render before callers start clicking.
+                    try:
+                        await self.page.wait_for_selector('[role="button"]', timeout=15000)
+                    except Exception:
+                        pass
+                    return self.page.url
+            await self.page.wait_for_timeout(1000)
         return ""
 
     async def click_text(self, name: str) -> bool:
         """Click the smallest element whose text equals/starts with `name`."""
-        return await self.page.evaluate(CLICK_TEXT_JS, name)
+        return await self._mouse_click_text(name)
+
+    async def _mouse_click_text(self, text: str) -> bool:
+        """Real mouse click at the element's coordinates (JS clicks get lost).
+
+        Coordinates are re-measured before every attempt: React Native Web
+        re-renders and a stale position clicks the wrong element.
+        """
+        for _attempt in range(3):
+            coords = await self.page.evaluate(COORDS_FOR_TEXT_JS, text)
+            if not coords:
+                await self.page.wait_for_timeout(500)
+                continue
+            await self.page.mouse.click(coords["x"], coords["y"])
+            await self.page.wait_for_timeout(800)
+            return True
+        return False
 
     async def list_packages(self) -> list[str]:
         """Package cards on the current service page (text only)."""
         return await self.page.evaluate(PACKAGE_TEXTS_JS)
 
+    async def _mark_sheet(self) -> str:
+        """Mark the open bottom sheet for later steps; its bounded text or ''."""
+        return await self.page.evaluate(SHEET_ROOT_JS) or ""
+
     async def open_package(self, name: str) -> dict:
         """Open a package card's details sheet; retries until the sheet is up."""
         for _attempt in range(3):
-            opened = await self.page.evaluate(OPEN_PACKAGE_JS, name)
-            if not opened:
-                return {"opened": False, "sheet": ""}
+            coords = await self.page.evaluate(OPEN_PACKAGE_JS, name)
+            if not coords:
+                await self.page.wait_for_timeout(700)
+                continue
+            await self.page.mouse.click(coords["x"], coords["y"])
             try:
                 await self.page.wait_for_function(
-                    SHEET_OPEN_JS, arg=name, timeout=4000
+                    SHEET_OPEN_JS, arg=name, timeout=5000
                 )
-                break
             except Exception:
                 continue
-        else:
-            return {"opened": False, "sheet": ""}
-        sheet = await self.page.evaluate(SHEET_TEXT_JS, name)
-        return {"opened": True, "sheet": sheet}
+            await self._mark_sheet()
+            sheet = await self.page.evaluate(SHEET_TEXT_JS, name)
+            return {"opened": True, "sheet": sheet}
+        return {"opened": False, "sheet": ""}
 
     async def select_option(self, option: str) -> bool:
-        """Click an option chip (e.g. 'Regular Ceiling Fan') in the open sheet."""
-        return await self.page.evaluate(CLICK_TEXT_JS, option)
+        """Select the option card matching `option` with a real click.
+
+        Inside an open sheet the card is either an Add button (clicked, then
+        verified by the stepper appearing) or an already-added stepper (the
+        selection already holds). Both are bounded and re-measured per try.
+        Outside a sheet this falls back to a plain text click.
+        """
+        if not await self._mark_sheet():
+            return await self._mouse_click_text(option)
+        for _attempt in range(3):
+            info = await self.page.evaluate(VARIANT_JS, option)
+            if not info:
+                await self.page.wait_for_timeout(500)
+                continue
+            if info["kind"] == "stepper":
+                return True
+            await self.page.mouse.click(info["x"], info["y"])
+            await self.page.wait_for_timeout(800)
+            after = await self.page.evaluate(VARIANT_JS, option)
+            if after and after["kind"] == "stepper":
+                return True
+        return False
+
+    async def _click_done(self, name: str) -> bool:
+        """Commit the sheet's mini-cart with its Done button and wait for close."""
+        for _attempt in range(3):
+            done = self.page.locator("[data-uc-sheet]").get_by_role(
+                "button", name="Done", exact=True
+            ).first
+            try:
+                if await done.count():
+                    await done.click(timeout=5000)
+                    await self.page.wait_for_function(
+                        SHEET_CLOSED_JS, arg=name, timeout=5000
+                    )
+                    return True
+            except Exception:
+                pass
+            coords = await self.page.evaluate(DONE_COORDS_JS)
+            if coords:
+                await self.page.mouse.click(coords["x"], coords["y"])
+                try:
+                    await self.page.wait_for_function(
+                        SHEET_CLOSED_JS, arg=name, timeout=5000
+                    )
+                    return True
+                except Exception:
+                    pass
+            await self.page.wait_for_timeout(500)
+        return False
 
     async def add_selected(self, name: str) -> bool:
-        """Add the variant row matching `name` to the cart with a real click.
+        """Add the variant matching `name` to the cart and wait for the cart bar.
 
-        JS `.click()` does not trigger the site's React Native handlers, so
-        this finds the row's Add button and clicks its coordinates with the
-        mouse. 'Add' only puts the service in the cart – never a payment.
+        In an open sheet the variant card is added (or already has a stepper),
+        then Done commits the mini-cart. 'Add' and 'Done' only touch the cart –
+        never a payment. Returns True once a 'View Cart' entry is visible.
         """
-        coords = await self.page.evaluate(ADD_BUTTON_COORDS_JS, name)
-        if not coords:
+        if await self._mark_sheet():
+            if not await self.select_option(name):
+                return False
+            if not await self._click_done(name):
+                return False
+        else:
+            for _attempt in range(3):
+                coords = await self.page.evaluate(ADD_BUTTON_COORDS_JS, name)
+                if coords:
+                    await self.page.mouse.click(coords["x"], coords["y"])
+                    await self.page.wait_for_timeout(1200)
+                    break
+                await self.page.wait_for_timeout(500)
+        try:
+            await self.page.wait_for_function(CART_BAR_JS, timeout=10000)
+        except Exception:
             return False
-        await self.page.mouse.click(coords["x"], coords["y"])
-        await self.page.wait_for_timeout(1200)
-        # The sheet keeps a mini-cart; Done commits it to the real cart.
-        done = await self.page.evaluate(DONE_COORDS_JS)
-        if done:
-            await self.page.mouse.click(done["x"], done["y"])
-            await self.page.wait_for_timeout(1200)
         return True
 
     async def read_state(self) -> dict | None:
