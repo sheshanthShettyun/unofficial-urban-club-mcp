@@ -109,3 +109,9 @@ def test_dismiss_overlays_skips_generic_modal_buttons():
     service = BaseService(page=page)
     asyncio.run(service._dismiss_overlays())
     assert all(not locator.clicked for locator in page.locators.values())
+
+
+def test_click_text_refuses_final_payment_label():
+    service = BaseService(page=None)
+    with pytest.raises(UnsafeClickError):
+        asyncio.run(service._click_text("Pay Now"))

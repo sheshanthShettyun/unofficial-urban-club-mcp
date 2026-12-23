@@ -1,11 +1,13 @@
 """Checkout operations: saved addresses, time slots, and the payment-to-UPI stop.
 
-Addresses and slots are read with one injected JS snippet each. Payment stops
-at UPI selection plus QR/intent extraction: this module never clicks a final
-pay control (the guard in base.py refuses those texts anyway). The site uses
-hashed CSS-module class names, so the selectors below match on class *prefixes*
-with text fallbacks. Keep them here: this module is the single place to tune
-when the live DOM changes.
+The live checkout is React Native Web with hashed class names, so every
+control is found by its visible text or aria label, and clicked at
+coordinates measured right before the click. Addresses and slots are read
+from the modal/sheet rows the app renders (each option is an unlabeled
+``[role="radio"]`` next to its text).
+
+Payment stops at UPI selection plus QR/intent extraction: this module never
+clicks a final pay control (the guard in base.py refuses those texts anyway).
 """
 
 from __future__ import annotations
@@ -20,138 +22,27 @@ from pathlib import Path
 
 from .base import BaseService, UnsafeClickError
 
-# Header location bar that opens the saved-address modal.
-LOCATION_BAR_SELECTORS: tuple[str, ...] = (
-    "div[class*='LocationBar']",
-    "div[class*='LocationStrip']",
-    "button[class*='Location']",
-    "div[class*='AddressBar']",
-    "button[class*='Address']",
-    "header [class*='Address']",
-    "header [class*='Location']",
+# Texts that open the saved-address modal (checkout page button, then the
+# header address bar on service pages).
+ADDRESS_OPEN_TEXTS: tuple[str, ...] = (
+    "Select address",
+    "Delivering service at",
 )
 
-# The saved-address modal/drawer itself.
-ADDRESS_MODAL_SELECTORS: tuple[str, ...] = (
-    "div[class*='AddressModal']",
-    "div[class*='AddressDrawer']",
-    "div[class*='AddressList']",
-    "div[role='dialog']",
-)
+# The address modal is recognised by its title.
+ADDRESS_MODAL_HINT = "Saved address"
 
-# One entry per saved address inside the modal. Combined into ADDRESS_ITEMS_CSS
-# so the Python locator and the injected JS see the same elements in order.
-ADDRESS_ITEM_SELECTORS: tuple[str, ...] = (
-    "div[class*='AddressItem']",
-    "div[class*='AddressCard']",
-    "li[class*='AddressItem']",
-    "div[class*='AddressList'] > div",
-)
-ADDRESS_ITEMS_CSS = ":is(" + ", ".join(ADDRESS_ITEM_SELECTORS) + ")"
+# Texts that open the time-slot sheet.
+SLOT_OPEN_TEXTS: tuple[str, ...] = ("Select time & date",)
+SLOT_SHEET_HINT = "When should the professional arrive?"
 
-# One evaluate call scraping the modal: the first line of an entry is its
-# label, the remaining lines are the address details.
-ADDRESS_EXTRACT_JS = """(itemsSelector) => {
-    const text = (el) => (el && el.innerText ? el.innerText.trim() : "");
-    return Array.from(document.querySelectorAll(itemsSelector))
-        .map((el) => {
-            const lines = text(el).split("\\n").map((line) => line.trim()).filter(Boolean);
-            if (!lines.length) return null;
-            return {label: lines[0], details: lines.slice(1).join(", ")};
-        })
-        .filter(Boolean);
-}"""
+# The pre-payment control on the checkout page, and the payment step's title.
+PROCEED_TO_PAY_TEXT = "Proceed to pay"
+PAYMENT_PAGE_HINT = "Select payment method"
 
-# Containers that wrap one service's slot chips, most specific first.
-SLOT_SECTION_SELECTORS: tuple[str, ...] = (
-    "div[class*='SlotSection']",
-    "div[class*='SlotGroup']",
-    "div[class*='SlotContainer']",
-    "div[class*='SlotWrapper']",
-    "div[class*='ServiceSlot']",
-)
-
-# Heading naming the service a slot group belongs to.
-SLOT_HEADING_SELECTORS: tuple[str, ...] = (
-    "div[class*='ServiceName']",
-    "div[class*='Heading']",
-    "h2",
-    "h3",
-    "h4",
-    "p[class*='Title']",
-    "span[class*='Title']",
-)
-
-# Individual slot chips inside a group, most specific first.
-SLOT_CHIP_SELECTORS: tuple[str, ...] = (
-    "button[class*='Slot']",
-    "div[class*='SlotChip']",
-    "div[class*='SlotItem']",
-    "label[class*='Slot']",
-    "[role='radio']",
-    "button",
-    "li",
-)
-
-# One evaluate call scraping the slot section: [{"service": heading, "slots": [...]}].
-SLOT_EXTRACT_JS = """(args) => {
-    const {groupSelectors, headingSelectors, chipSelectors} = args;
-    const text = (el) => (el && el.innerText ? el.innerText.trim() : "");
-    for (const groupSelector of groupSelectors) {
-        const groups = Array.from(document.querySelectorAll(groupSelector));
-        if (!groups.length) continue;
-        return groups.map((group) => {
-            let heading = "";
-            for (const selector of headingSelectors) {
-                const el = group.querySelector(selector);
-                if (el && text(el)) { heading = text(el); break; }
-            }
-            let slots = [];
-            for (const selector of chipSelectors) {
-                slots = Array.from(group.querySelectorAll(selector))
-                    .map(text)
-                    .filter((slot) => slot && slot !== heading);
-                if (slots.length) break;
-            }
-            return {service: heading, slots};
-        });
-    }
-    return [];
-}"""
-
-# Payment widget: the hosted payment step is usually an iframe, sometimes inline.
-PAYMENT_WIDGET_SELECTORS: tuple[str, ...] = (
-    "iframe#payment_widget",
-    "#payment_widget",
-    "iframe[src*='payment' i]",
-    "iframe[id*='payment' i]",
-    "iframe[name*='payment' i]",
-    "div[class*='PaymentWidget']",
-    "div[class*='PaymentContainer']",
-    "div[class*='PaymentSection']",
-)
-
-# Controls that advance checkout to the payment step (never the final pay).
-PROCEED_BUTTON_SELECTORS: tuple[str, ...] = (
-    "button[class*='Proceed']:not([disabled])",
-    "button[class*='Continue']:not([disabled])",
-    "button:has-text('Proceed'):not([disabled])",
-    "button:has-text('Continue'):not([disabled])",
-    "[role='button']:has-text('Proceed')",
-    "[role='button']:has-text('Continue')",
-)
-
-# UPI tile/tab inside the payment widget, most specific first.
-UPI_TILE_SELECTORS: tuple[str, ...] = (
-    "[data-testid*='upi' i]",
-    "[role='radio']:has-text('UPI')",
-    "[role='tab']:has-text('UPI')",
-    "button:has-text('UPI')",
-    "label:has-text('UPI')",
-    "[class*='UPI']",
-    "[class*='Upi']",
-    "li:has-text('UPI')",
-)
+# The UPI section's only actionable control on desktop web.
+UPI_ENTRY_TEXT = "Add a new UPI ID"
+UPI_FORM_HINT = "Add new UPI"
 
 # UPI app names: detected in the sub-list, never clicked (no app deep link).
 UPI_APP_HINTS: tuple[str, ...] = (
@@ -171,23 +62,70 @@ CLOSE_BUTTON_SELECTORS: tuple[str, ...] = (
     "button:has-text('×')",
 )
 
-# One evaluate call per poll: the first UPI QR image or upi:// intent found in
-# the payment frame/document.
-UPI_PAYLOAD_EXTRACT_JS = """() => {
-    const img = document.querySelector("img[src^='data:image']");
-    if (img) {
-        const src = img.getAttribute("src") || "";
-        if (src) return {kind: "image", src};
+# One row per selectable option: the unlabeled radio's nearest ancestor that
+# carries text. Works for the address modal and the slot sheet alike.
+RADIO_ROWS_JS = """
+() => {
+  const rows = [];
+  for (const el of document.querySelectorAll('[role="radio"]')) {
+    const rect = el.getBoundingClientRect();
+    if (!rect.width || !rect.height) continue;
+    let parent = el.parentElement;
+    let text = '';
+    for (let i = 0; i < 6 && parent; i++, parent = parent.parentElement) {
+      const candidate = (parent.innerText || '').trim();
+      if (candidate.length > 3 && candidate.length < 500) { text = candidate; break; }
     }
-    const link = document.querySelector("a[href^='upi://'], [href^='upi://']");
-    if (link) {
-        const href = link.getAttribute("href") || link.href || "";
-        if (href) return {kind: "intent", src: href};
+    rows.push({
+      text,
+      x: rect.x + rect.width / 2,
+      y: rect.y + rect.height / 2,
+      checked: el.getAttribute('aria-checked'),
+    });
+  }
+  return rows;
+}
+"""
+
+# The UPI panel's own payload: a real QR image (large data URI, never a logo
+# or the page's 1x1 tracking gifs) or a upi:// intent link/text. Scoped to the
+# panel that holds the UPI heading and its controls.
+UPI_PAYLOAD_EXTRACT_JS = """
+() => {
+  const visible = el => {
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0;
+  };
+  const headings = [...document.querySelectorAll('h1, h2, h3, h4, div, p, span')]
+    .filter(el => (el.innerText || '').trim().toUpperCase() === 'UPI' && visible(el))
+    .sort((a, b) => a.querySelectorAll('*').length - b.querySelectorAll('*').length);
+  let root = document.body;
+  for (const heading of headings) {
+    let parent = heading;
+    for (let i = 0; i < 8 && parent; i++, parent = parent.parentElement) {
+      const text = parent.innerText || '';
+      if (text.includes('UPI') && /add a new upi|most popular|amount to pay/i.test(text)) {
+        root = parent;
+        break;
+      }
     }
-    const text = document.body ? document.body.innerText : "";
-    const match = text.match(/upi:\\/\\/[^\\s"']+/);
-    return match ? {kind: "intent", src: match[0]} : null;
-}"""
+    if (root !== document.body) break;
+  }
+  const images = [...root.querySelectorAll('img')].filter(visible).map(el => ({
+    src: el.getAttribute('src') || '',
+    width: el.getBoundingClientRect().width,
+    height: el.getBoundingClientRect().height,
+  }));
+  const qr = images.find(img =>
+    img.src.startsWith('data:image') && img.width >= 100 && img.height >= 100);
+  if (qr) return {kind: 'image', src: qr.src};
+  const link = [...root.querySelectorAll('a[href^="upi://"], [href^="upi://"]')]
+    .find(visible);
+  if (link) return {kind: 'intent', src: link.getAttribute('href') || ''};
+  const match = (root.innerText || '').match(/upi:\\/\\/[^\\s"']+/);
+  return match ? {kind: 'intent', src: match[0]} : null;
+}
+"""
 
 _DATA_URI_RE = re.compile(
     r"^data:image/(?P<format>[a-zA-Z0-9.+-]+);base64,(?P<data>.+)$", re.DOTALL
@@ -211,6 +149,36 @@ def addresses_from_raw(raw: list[dict]) -> list[Address]:
         details = str(entry.get("details") or "").strip()
         addresses.append(Address(index=index, label=label, details=details))
     return addresses
+
+
+def rows_to_addresses(rows: list[dict]) -> list[Address]:
+    """Split each modal row's text: first line is the label, the rest details."""
+    raw: list[dict] = []
+    for row in rows or []:
+        lines = [
+            line.strip()
+            for line in str(row.get("text") or "").splitlines()
+            if line.strip()
+        ]
+        if not lines:
+            continue
+        raw.append({"label": lines[0], "details": ", ".join(lines[1:])})
+    return addresses_from_raw(raw)
+
+
+def rows_to_slot_groups(rows: list[dict]) -> list[dict]:
+    """Split each slot row's text: first line is the title, the rest slots."""
+    groups: list[dict] = []
+    for row in rows or []:
+        lines = [
+            line.strip()
+            for line in str(row.get("text") or "").splitlines()
+            if line.strip()
+        ]
+        if not lines:
+            continue
+        groups.append({"service": lines[0], "slots": lines[1:] or [lines[0]]})
+    return groups
 
 
 def parse_slot_groups(raw: list[dict]) -> list[tuple[str, list[str]]]:
@@ -264,51 +232,39 @@ class CheckoutService(BaseService):
 
     async def get_addresses(self) -> list[Address]:
         """Open the address modal and list its saved addresses (0-based)."""
-        modal = await self._open_address_modal()
-        if modal is None:
+        if not await self._open_address_modal():
             print("Address modal did not open.")
             return []
-        raw = await self.page.evaluate(ADDRESS_EXTRACT_JS, ADDRESS_ITEMS_CSS)
-        return addresses_from_raw(raw if isinstance(raw, list) else [])
+        return rows_to_addresses(await self._radio_rows())
 
     async def select_address(self, index: int) -> str:
         """Click the saved address at `index`, as returned by get_addresses."""
-        addresses = await self.get_addresses()
+        if not await self._open_address_modal():
+            return "Address modal did not open."
+        rows = await self._radio_rows()
+        addresses = rows_to_addresses(rows)
         if not addresses:
             return "No saved addresses found."
-        if not 0 <= index < len(addresses):
-            return f"Address index {index} out of range (0-{len(addresses) - 1})."
+        if not 0 <= index < len(rows):
+            return f"Address index {index} out of range (0-{len(rows) - 1})."
         chosen = addresses[index]
-        modal = await self._open_address_modal()
-        if modal is None:
-            return "Address modal did not open."
-        probe = chosen.details or chosen.label
-        item = modal.locator(ADDRESS_ITEMS_CSS).filter(has_text=probe).first
-        if not await item.count():
-            item = modal.get_by_text(chosen.label, exact=False).first
-        if not await item.count():
-            return f"Could not find address {index} ({chosen.label}) in the modal."
-        if not await self._safe_click(item, f"address {index} ({chosen.label})"):
-            return f"Could not select address {index} ({chosen.label})."
+        # The radio itself is unlabeled; click it at its measured position.
+        await self.page.mouse.click(rows[index]["x"], rows[index]["y"])
         await self.page.wait_for_timeout(800)
+        if not await self._click_text("Proceed"):
+            return "Could not confirm the address (Proceed button)."
+        await self._wait_for_text_gone(ADDRESS_MODAL_HINT, 10000)
         suffix = f" – {chosen.details}" if chosen.details else ""
         return f"Selected address {index}: {chosen.label}{suffix}"
 
     async def get_slots(self) -> list[tuple[str, list[str]]]:
-        """Read the cart's slot section, grouped per service."""
-        await self._dismiss_overlays()
-        raw = await self.page.evaluate(
-            SLOT_EXTRACT_JS,
-            {
-                "groupSelectors": list(SLOT_SECTION_SELECTORS),
-                "headingSelectors": list(SLOT_HEADING_SELECTORS),
-                "chipSelectors": list(SLOT_CHIP_SELECTORS),
-            },
-        )
-        return parse_slot_groups(raw if isinstance(raw, list) else [])
+        """Open the slot sheet and read its options, grouped per row."""
+        if not await self._open_slot_sheet():
+            return []
+        return parse_slot_groups(rows_to_slot_groups(await self._radio_rows()))
 
     async def select_slot(self, slot: str) -> str:
-        """Click `slot` inside the first service group that offers it."""
+        """Click the first slot row matching `slot`, then commit the sheet."""
         groups = await self.get_slots()
         if not groups:
             return "No slots found. Open the cart and wait for the slot section to load."
@@ -317,7 +273,7 @@ class CheckoutService(BaseService):
         for service, slots in groups:
             for candidate in slots:
                 lowered = candidate.lower()
-                if wanted == lowered or wanted in lowered:
+                if wanted == lowered or wanted in lowered or lowered in wanted:
                     chosen = (service, candidate)
                     break
             if chosen is not None:
@@ -328,68 +284,59 @@ class CheckoutService(BaseService):
             )
             return f"Slot {slot!r} not found. Available – {available}"
         service, candidate = chosen
-        root = await self._slot_group(service)
-        if root is None:
-            root = self.page
-        target = root.get_by_text(candidate, exact=True).first
-        if not await target.count():
-            target = root.get_by_text(candidate).first
-        if not await target.count():
-            return f"Could not locate slot {candidate!r} to click."
-        if not await self._safe_click(target, f"slot {candidate!r}"):
+        if not await self._click_text(service):
             return f"Could not select slot {candidate!r}."
-        await self.page.wait_for_timeout(500)
+        # The sheet's bottom button commits the slot and returns to checkout.
+        if await self._click_text("Proceed to checkout"):
+            await self._wait_for_text_gone(SLOT_SHEET_HINT, 10000)
         return f"Selected slot for {service}: {candidate}"
 
     # -- Payment boundary --------------------------------------------------
 
     async def proceed_to_payment(self) -> str:
-        """Click Proceed/Continue until the payment widget shows (max 2 tries)."""
-        if await self._payment_widget() is not None:
-            return "Payment widget is already open."
-        for attempt in (1, 2):
-            button = await self._first_visible(PROCEED_BUTTON_SELECTORS)
-            if button is None:
-                return (
-                    "No Proceed/Continue control found; "
-                    "open the cart or checkout first."
-                )
-            if not await self._safe_click(button, f"Proceed/Continue ({attempt}/2)"):
-                return "Could not click Proceed/Continue."
-            await self.page.wait_for_timeout(1500)
-            if await self._payment_widget() is not None:
-                return "Payment step opened."
-        return "Payment widget did not appear after 2 attempts."
+        """Open the payment step from the checkout page; never pays."""
+        if await self._wait_for_text(PAYMENT_PAGE_HINT, 1000):
+            return "Payment step is already open."
+        if not await self._click_text(PROCEED_TO_PAY_TEXT, attempts=2):
+            return "No Proceed to pay control found; open the cart or checkout first."
+        if await self._wait_for_text(PAYMENT_PAGE_HINT, 15000):
+            return "Payment step opened."
+        return "Payment step did not open."
 
     async def select_payment_method(self, method: str = "upi") -> str:
-        """Open the UPI option in the payment widget; never chooses an app."""
+        """Open the UPI section of the payment step; never chooses an app."""
         if method.strip().lower() != "upi":
             return f"Unsupported payment method {method!r}: only 'upi' is allowed here."
-        root = await self._payment_root()
-        tile = await self._first_visible(UPI_TILE_SELECTORS, root)
-        if tile is None:
+        if not await self._wait_for_text(PAYMENT_PAGE_HINT, 1000):
+            opened = await self.proceed_to_payment()
+            if "opened" not in opened.lower():
+                return opened
+        if not await self._wait_for_text("UPI", 5000):
             return "UPI option not found in the payment widget."
-        if not await self._safe_click(tile, "UPI payment tile"):
-            return "Could not open the UPI option."
-        await self.page.wait_for_timeout(1200)
-        apps = await self._upi_apps(root)
-        if apps:
+        # The UPI card is the default section; its only control is UPI-ID entry.
+        if await self._click_text(UPI_ENTRY_TEXT, attempts=2):
+            await self._wait_for_text(UPI_FORM_HINT, 8000)
+            apps = await self._upi_apps(self.page)
+            suffix = f" Apps offered: {', '.join(apps)}." if apps else ""
             return (
-                "UPI selected; app list opened ("
-                + ", ".join(apps)
-                + "). Not choosing an app – use get_upi_qr and pay manually."
+                "UPI selected; UPI-ID entry opened. No UPI app or QR is offered "
+                "on the desktop web payment page." + suffix
             )
-        return "UPI selected. Use get_upi_qr to fetch the QR/intent."
+        return "UPI section is open (no UPI-ID entry control found)."
 
-    async def get_upi_qr(self) -> dict:
-        """Extract the UPI QR/intent from the payment widget; never pays."""
+    async def get_upi_qr(self, save_path: Path | None = None) -> dict:
+        """Extract the UPI QR/intent from the UPI panel; never pays.
+
+        `save_path` overrides where a QR image is written (used by the smoke
+        script); by default it is payment_qr.png in the working directory.
+        """
         root = await self._payment_root()
         found = await self._wait_upi_payload(root)
         if found is None:
-            return {"status": "No UPI QR or intent found. Open the UPI option first."}
+            return {"status": "No UPI QR or intent found in the UPI panel."}
         parsed = parse_qr_src(str(found.get("src") or ""))
         if "qr_base64" in parsed:
-            return self._save_qr(parsed)
+            return self._save_qr(parsed, save_path)
         if "intent" in parsed:
             return {
                 "status": (
@@ -422,19 +369,21 @@ class CheckoutService(BaseService):
                 lines.append(f"Reading leftovers failed: {exc}")
         return "\n".join(lines)
 
-    def _save_qr(self, parsed: dict) -> dict:
-        """Decode a base64 QR, save it as payment_qr.png, and open it."""
-        path = Path("payment_qr.png")
+    def _save_qr(self, parsed: dict, save_path: Path | None = None) -> dict:
+        """Decode a base64 QR, save it, and open it for scanning."""
+        path = Path(save_path) if save_path else Path("payment_qr.png")
         payload = str(parsed["qr_base64"])
         try:
             data = base64.b64decode(payload + "=" * (-len(payload) % 4))
         except Exception as exc:
             return {"status": f"Could not decode the QR image: {exc}"}
         try:
+            path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(data)
         except OSError as exc:
             return {"status": f"Could not write {path}: {exc}"}
-        _open_file(path)
+        if save_path is None:
+            _open_file(path)
         return {
             "status": (
                 f"QR saved to {path.resolve()} and opened for scanning. Scan it "
@@ -446,66 +395,48 @@ class CheckoutService(BaseService):
 
     # -- Page helpers ------------------------------------------------------
 
-    async def _first_visible(self, selectors: tuple[str, ...], root=None):
-        """First visible locator among `selectors`, or None."""
-        root = root if root is not None else self.page
-        for selector in selectors:
-            locator = root.locator(selector)
-            count = await locator.count()
-            for index in range(count):
-                candidate = locator.nth(index)
-                try:
-                    if await candidate.is_visible():
-                        return candidate
-                except Exception:
-                    continue
-        return None
+    async def _radio_rows(self) -> list[dict]:
+        """Visible radio options with their row text and center coordinates."""
+        rows = await self.page.evaluate(RADIO_ROWS_JS)
+        return rows if isinstance(rows, list) else []
 
-    async def _open_address_modal(self):
-        """The visible address modal, opening it from the header bar if needed."""
-        modal = await self._first_visible(ADDRESS_MODAL_SELECTORS)
-        if modal is not None:
-            return modal
-        await self._dismiss_overlays()
-        bar = await self._first_visible(LOCATION_BAR_SELECTORS)
-        if bar is None:
-            return None
-        if not await self._safe_click(bar, "location bar"):
-            return None
-        await self.page.wait_for_timeout(1500)
-        return await self._first_visible(ADDRESS_MODAL_SELECTORS)
+    async def _open_address_modal(self) -> bool:
+        """Open the saved-address modal from the checkout page or header bar."""
+        if await self._wait_for_text(ADDRESS_MODAL_HINT, 1000):
+            return True
+        for label in ADDRESS_OPEN_TEXTS:
+            if await self._click_text(label, attempts=1):
+                break
+        return await self._wait_for_text(ADDRESS_MODAL_HINT, 15000)
 
-    async def _slot_group(self, service: str):
-        """Container of the slot group headed by `service`, or None."""
-        if not service:
-            return None
-        for selector in SLOT_SECTION_SELECTORS:
-            group = self.page.locator(selector).filter(has_text=service).first
-            if await group.count():
-                return group
-        return None
+    async def _open_slot_sheet(self) -> bool:
+        """Open the time-slot sheet from the checkout page."""
+        if await self._wait_for_text(SLOT_SHEET_HINT, 1000):
+            return True
+        for label in SLOT_OPEN_TEXTS:
+            if await self._click_text(label, attempts=1):
+                break
+        return await self._wait_for_text(SLOT_SHEET_HINT, 15000)
 
     # -- Payment helpers ---------------------------------------------------
 
-    async def _payment_widget(self):
-        """The visible payment widget (iframe or inline element), or None."""
-        return await self._first_visible(PAYMENT_WIDGET_SELECTORS)
-
     async def _payment_root(self):
         """Frame or page to search for payment controls."""
-        widget = await self._payment_widget()
-        if widget is not None:
-            try:
+        try:
+            widget = self.page.locator(
+                "iframe[src*='payment' i], iframe[id*='payment' i], iframe[name*='payment' i]"
+            ).first
+            if await widget.count():
                 handle = await widget.element_handle()
                 frame = await handle.content_frame() if handle is not None else None
-            except Exception:
-                frame = None
-            if frame is not None:
-                return frame
+                if frame is not None:
+                    return frame
+        except Exception:
+            pass
         return self.page
 
     async def _wait_upi_payload(
-        self, root, attempts: int = 20, interval_ms: int = 500
+        self, root, attempts: int = 8, interval_ms: int = 500
     ) -> dict | None:
         """Poll `root` for a UPI QR image or intent link (bounded)."""
         for _ in range(attempts):

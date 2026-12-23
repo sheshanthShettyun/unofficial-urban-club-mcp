@@ -1,44 +1,25 @@
-"""Cart operations on Urban Company service pages and in the cart drawer.
+"""Cart operations on the Urban Company checkout page.
 
-The site uses hashed CSS-module class names, so the selectors below match on
-class *prefixes* and fall back to role/text lookups. Keep them here: this
-module is the single place to tune when the live DOM changes.
+"View Cart" opens the checkout journey (``/journey/checkout``), a React
+Native Web page with hashed class names. Everything here is anchored on
+visible text and on the page's line-item rows, and every click is a real
+mouse click at coordinates measured right before it.
+
+The cart never pays: this module only adds/removes items and reads the bill.
 """
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 
 from .base import BaseService
 from .options import OptionsService
 
-# The cart drawer/sidebar that lists the items, total and delivery address.
-CART_DRAWER_SELECTORS: tuple[str, ...] = (
-    "div[class*='CartDrawer']",
-    "div[class*='CartSidebar']",
-    "div[class*='CartModal']",
-    "div[class*='CartWrapper']",
-    "div[class*='CartContainer']",
-)
+CHECKOUT_URL_MARKER = "/journey/checkout"
 
-# Controls that open the cart drawer, most specific first.
-CART_BUTTON_SELECTORS: tuple[str, ...] = (
-    "div[class*='CartButton']",
-    "button[class*='CartButton']",
-    "a[href*='cart']",
-    "button[aria-label*='cart' i]",
-    "button:has-text('View Cart')",
-    "button:has-text('Go to Cart')",
-    "button:has-text('Cart')",
-)
-
-# One card per line item inside the drawer.
-CART_ITEM_SELECTORS: tuple[str, ...] = (
-    "div[class*='CartItem']",
-    "div[class*='CartProduct']",
-    "div[class*='ServiceCard']",
-    "div[class*='ProductCard']",
-)
+# Labels that open the checkout page from a service page.
+CART_OPEN_TEXTS: tuple[str, ...] = ("View Cart", "Go to Cart")
 
 # ADD control on a service page (before the item is in the cart).
 ADD_BUTTON_SELECTORS: tuple[str, ...] = (
@@ -55,59 +36,38 @@ PLUS_BUTTON_SELECTORS: tuple[str, ...] = (
     "button:text-is('+')",
 )
 
-MINUS_BUTTON_SELECTORS: tuple[str, ...] = (
-    ".icon-minus",
-    "button[class*='Minus']",
-    "[class*='Stepper'] button:text-is('-')",
-    "button:text-is('-')",
-    "button:text-is('−')",
-)
+# The whole checkout page text, bounded. Parsed in Python by
+# `parse_checkout_text` so the extraction is testable without a browser.
+CHECKOUT_TEXT_JS = "() => (document.body.innerText || '').slice(0, 30000)"
 
-# Remove/delete controls, tried before falling back to the minus stepper.
-REMOVE_BUTTON_SELECTORS: tuple[str, ...] = (
-    "button[aria-label*='remove' i]",
-    "button[class*='Remove']",
-    "button[class*='Delete']",
-    "button:has-text('Remove')",
-) + MINUS_BUTTON_SELECTORS
+# The decrement control of a line item: its aria-label reads
+# "<item> Total item count will become<N>", N being the count after the
+# click. The smallest N is the minus button (0 removes the item).
+ITEM_DECREMENT_JS = """
+(name) => {
+  const target = (name || '').toLowerCase();
+  const controls = [...document.querySelectorAll('[role="button"], button')]
+    .map(el => {
+      const label = (el.getAttribute('aria-label') || '').toLowerCase();
+      const match = label.match(/total item count will become(\\d+)/);
+      const rect = el.getBoundingClientRect();
+      return { label, target: match ? parseInt(match[1], 10) : null, rect };
+    })
+    .filter(x => x.target !== null && x.rect.width && x.rect.height &&
+                 (!target || x.label.includes(target)));
+  if (!controls.length) return null;
+  controls.sort((a, b) => a.target - b.target);
+  const control = controls[0];
+  return {
+    x: control.rect.x + control.rect.width / 2,
+    y: control.rect.y + control.rect.height / 2,
+    label: control.label,
+    becomes: control.target,
+  };
+}
+"""
 
-# One evaluate call scraping the drawer: items plus total and address.
-CART_EXTRACT_JS = """(drawer) => {
-    const text = (el) => (el && el.innerText ? el.innerText.trim() : "");
-    const cards = drawer.querySelectorAll(
-        "div[class*='CartItem'], div[class*='CartProduct'], " +
-        "div[class*='ServiceCard'], div[class*='ProductCard']"
-    );
-    const items = [];
-    cards.forEach((card) => {
-        const name = text(card.querySelector(
-            "div[class*='Title'], div[class*='Name'], p[class*='Title'], a"
-        ));
-        if (!name) return;
-        const variant = text(card.querySelector(
-            "div[class*='Variant'], span[class*='Variant']"
-        ));
-        const price = text(card.querySelector(
-            "div[class*='Price'], span[class*='Price']"
-        ));
-        let quantity = 1;
-        const qtyEl = card.querySelector(
-            "div[class*='Quantity'], span[class*='Quantity'], input"
-        );
-        if (qtyEl) {
-            const parsed = parseInt(qtyEl.innerText || qtyEl.value || "", 10);
-            if (!isNaN(parsed)) quantity = parsed;
-        }
-        items.push({name, variant, price, quantity});
-    });
-    const total = text(drawer.querySelector(
-        "div[class*='TotalPrice'], div[class*='NetPrice'], div[class*='Total']"
-    ));
-    const address = text(drawer.querySelector(
-        "div[class*='Address'], div[class*='Delivery'], div[class*='ListStrip']"
-    ));
-    return {items, total, address, raw: (drawer.innerText || "").slice(0, 500)};
-}"""
+_PRICE_RE = re.compile(r"^₹\s*([\d,]+)")
 
 
 @dataclass(frozen=True)
@@ -138,26 +98,71 @@ def format_cart(items: list[CartItem], total: str = "", address: str = "") -> st
     return "\n".join(lines)
 
 
-def _items_from_raw(raw: list[dict]) -> list[CartItem]:
-    """Map the drawer's raw item dicts to CartItem, skipping nameless entries."""
-    items: list[CartItem] = []
-    for entry in raw:
-        name = str(entry.get("name", "")).strip()
-        if not name:
+def parse_checkout_text(raw: str) -> dict:
+    """Extract line items, bill and address from the checkout page text.
+
+    The page renders each line item as a name followed by its prices
+    (current first, struck-through second), then a "Total bill" block and
+    an "Amount to pay" block. Stepper digits and "Add" labels are noise.
+    """
+    lines = [line.strip() for line in (raw or "").splitlines() if line.strip()]
+    items: list[dict] = []
+    pending: dict | None = None
+    total_prices: list[str] = []
+    amount_to_pay = ""
+    address_lines: list[str] = []
+    mode = "items"
+    collecting_address = False
+
+    for line in lines:
+        low = line.lower()
+        if collecting_address:
+            if low in ("edit", "slot") or low.startswith("send booking"):
+                collecting_address = False
+            else:
+                address_lines.append(line.lstrip("-–• ").strip())
             continue
-        try:
-            quantity = int(entry.get("quantity", 1) or 1)
-        except (TypeError, ValueError):
-            quantity = 1
-        items.append(
-            CartItem(
-                name=name,
-                variant=str(entry.get("variant", "")).strip(),
-                price=str(entry.get("price", "")).strip(),
-                quantity=quantity,
-            )
-        )
-    return items
+        if low == "address":
+            collecting_address = True
+            continue
+        if low == "total bill":
+            if pending and pending["prices"]:
+                items.append(pending)
+            pending = None
+            mode = "total"
+            continue
+        if low == "amount to pay":
+            mode = "amount"
+            continue
+        price = _PRICE_RE.match(line)
+        if price:
+            value = f"₹{price.group(1)}"
+            if mode == "total":
+                total_prices.append(value)
+            elif mode == "amount" and not amount_to_pay:
+                amount_to_pay = value
+            elif pending is not None:
+                pending["prices"].append(value)
+            continue
+        if mode != "items":
+            continue
+        if low == "add" or line.isdigit():
+            continue
+        if pending and pending["prices"]:
+            items.append(pending)
+        pending = {"name": line, "prices": []}
+    if pending and pending["prices"]:
+        items.append(pending)
+
+    address = " – ".join(address_lines[:3]) if address_lines else ""
+    if address.lower().startswith("select address"):
+        address = ""
+    return {
+        "items": items,
+        "total": total_prices[0] if total_prices else "",
+        "amount_to_pay": amount_to_pay,
+        "address": address,
+    }
 
 
 class CartService(BaseService):
@@ -218,72 +223,122 @@ class CartService(BaseService):
             lines.append(f"Added to cart: {label} (Qty: {added}).")
         return "\n".join(lines)
 
+    async def open_cart(self) -> bool:
+        """Open the checkout page ("View Cart") and wait for the bill."""
+        if await self._on_checkout_page():
+            return True
+        for label in CART_OPEN_TEXTS:
+            if await self._click_text(label, attempts=2):
+                break
+        else:
+            return False
+        return await self._wait_for_text("Amount to pay", 20000) or await (
+            self._wait_for_text("Total bill", 5000)
+        )
+
+    async def get_cart_items(self) -> str:
+        """Read the checkout page and format its items, total and address."""
+        data = await self._cart_data()
+        if data is None:
+            return "Cart drawer did not open."
+        items = [
+            CartItem(
+                name=str(item.get("name") or ""),
+                price=(item.get("prices") or [""])[0],
+            )
+            for item in data.get("items") or []
+            if item.get("name")
+        ]
+        if not items:
+            return "Cart is empty."
+        total = data.get("amount_to_pay") or data.get("total") or ""
+        if data.get("total") and data.get("amount_to_pay"):
+            total = f"{data['amount_to_pay']} (bill {data['total']})"
+        return format_cart(items, total, str(data.get("address") or ""))
+
     async def remove_from_cart(self, item_name: str, quantity: int = 1) -> str:
-        """Click remove (or minus) on the drawer item matching `item_name`."""
+        """Decrement the checkout line item matching `item_name`."""
         if quantity < 1:
             return "Nothing to remove: quantity must be at least 1."
-        drawer = await self._open_cart()
-        if drawer is None:
+        if not await self.open_cart():
             return "Cart drawer did not open."
-        card = await self._find_item_card(drawer, item_name)
-        if card is None:
-            return f"Item {item_name!r} not found in cart."
-
         removed = 0
         for _ in range(quantity):
-            # Re-resolve after each click: the drawer re-renders the item.
-            card = await self._find_item_card(drawer, item_name)
-            if card is None:
+            before = await self._cart_data()
+            if before is None:
                 break
-            control = await self._remove_control(card)
-            if control is None or not await self._safe_click(
-                control, f"remove {item_name!r}"
+            if await self._decrement_item(item_name) is None:
+                break
+            await self.page.wait_for_timeout(1200)
+            after = await self._cart_data()
+            if after is not None and len(after.get("items") or []) >= len(
+                before.get("items") or []
             ):
-                break
+                return (
+                    f"Could not remove {item_name!r}: the site opened the item "
+                    "sheet instead of decrementing the cart."
+                )
             removed += 1
-            await self.page.wait_for_timeout(600)
-
         if removed == 0:
             return f"Could not remove {item_name!r} from cart."
         return f"Removed {removed} x {item_name!r} from cart."
 
-    async def get_cart_items(self) -> str:
-        """Read the cart drawer and format its items, total and address."""
-        data = await self._cart_data()
-        if data is None:
-            return "Cart drawer did not open."
-        items = _items_from_raw(data.get("items") or [])
-        if not items:
-            raw = str(data.get("raw") or "").strip()
-            if not raw:
-                return "Cart is empty."
-            return f"Could not parse cart items; drawer text:\n{raw}"
-        return format_cart(
-            items,
-            str(data.get("total") or ""),
-            str(data.get("address") or ""),
-        )
-
     async def clear_cart(self) -> str:
-        """Remove items until the cart is empty, bounded to 20 removals."""
+        """Remove every line item by decrementing (bounded, honest about blocks)."""
+        if not await self.open_cart():
+            return "Cart drawer did not open."
         removed = 0
-        for _ in range(20):
-            drawer = await self._open_cart()
-            if drawer is None:
-                return "Cart drawer did not open."
-            card = await self._first_item_card(drawer)
-            if card is None:
-                if removed:
-                    return f"Cart cleared ({removed} item(s) removed)."
-                return "Cart is already empty."
-            control = await self._remove_control(card)
-            if control is None or not await self._safe_click(control, "remove button"):
+        for _ in range(30):
+            data = await self._cart_data()
+            if data is None or not (data.get("items") or []):
+                return (
+                    f"Cart cleared ({removed} item(s) removed)."
+                    if removed
+                    else "Cart is already empty."
+                )
+            count_before = len(data["items"])
+            if await self._decrement_item() is None:
                 return f"Could not remove item from cart ({removed} removed so far)."
+            await self.page.wait_for_timeout(1200)
+            data = await self._cart_data()
+            if data is not None and len(data["items"]) >= count_before:
+                return (
+                    "Could not remove items on the checkout page: its line-item "
+                    "steppers open the item sheet instead of removing. "
+                    f"({removed} removed so far)."
+                )
             removed += 1
-            await self.page.wait_for_timeout(800)
-        return f"Stopped after 20 removals ({removed} removed); cart may not be empty."
+        return f"Stopped after 30 removals ({removed} removed); cart may not be empty."
 
     # -- Page helpers ------------------------------------------------------
+
+    async def _on_checkout_page(self) -> bool:
+        """True when the checkout journey (the cart) is already open."""
+        if CHECKOUT_URL_MARKER in (self.page.url or ""):
+            return True
+        return await self._wait_for_text("Amount to pay", 500)
+
+    async def _checkout_text(self) -> str:
+        """The checkout page's visible text, bounded."""
+        return await self.page.evaluate(CHECKOUT_TEXT_JS)
+
+    async def _cart_data(self) -> dict | None:
+        """Parse the checkout page into items/bill/address."""
+        if not await self.open_cart():
+            return None
+        data = parse_checkout_text(await self._checkout_text())
+        if not data["items"] and not data["amount_to_pay"]:
+            return None
+        return data
+
+    async def _decrement_item(self, name: str = "") -> dict | None:
+        """Click the minus control of `name` (any item when empty)."""
+        coords = await self.page.evaluate(ITEM_DECREMENT_JS, name)
+        if not coords:
+            return None
+        await self.page.mouse.click(coords["x"], coords["y"])
+        await self.page.wait_for_timeout(1200)
+        return coords
 
     async def _first_visible(self, selectors: tuple[str, ...], root=None):
         """First visible locator among `selectors`, or None."""
@@ -298,67 +353,4 @@ class CartService(BaseService):
                         return candidate
                 except Exception:
                     continue
-        return None
-
-    async def _open_cart(self):
-        """The visible cart drawer, clicking the cart button to open it if needed."""
-        drawer = await self._first_visible(CART_DRAWER_SELECTORS)
-        if drawer is not None:
-            return drawer
-        await self._dismiss_overlays()
-        cart_button = await self._first_visible(CART_BUTTON_SELECTORS)
-        if cart_button is None:
-            return None
-        if not await self._safe_click(cart_button, "cart button"):
-            return None
-        await self.page.wait_for_timeout(1500)
-        return await self._first_visible(CART_DRAWER_SELECTORS)
-
-    async def _cart_data(self) -> dict | None:
-        """Open the drawer and scrape it with one injected JS snippet."""
-        drawer = await self._open_cart()
-        if drawer is None:
-            return None
-        try:
-            data = await drawer.evaluate(CART_EXTRACT_JS)
-        except Exception as exc:
-            print(f"Cart extraction failed: {exc}")
-            return None
-        return data if isinstance(data, dict) else None
-
-    async def _first_item_card(self, drawer):
-        """First line-item card inside the drawer, or None."""
-        for selector in CART_ITEM_SELECTORS:
-            cards = drawer.locator(selector)
-            if await cards.count():
-                return cards.first
-        return None
-
-    async def _find_item_card(self, drawer, item_name: str):
-        """Drawer item card whose text contains `item_name` (case-insensitive)."""
-        wanted = item_name.strip().lower()
-        if not wanted:
-            return None
-        for selector in CART_ITEM_SELECTORS:
-            cards = drawer.locator(selector)
-            count = await cards.count()
-            for index in range(count):
-                card = cards.nth(index)
-                try:
-                    text = (await card.inner_text()).lower()
-                except Exception:
-                    continue
-                if wanted in text:
-                    return card
-        return None
-
-    async def _remove_control(self, card):
-        """The visible remove/delete (or minus) control of one item card."""
-        for selector in REMOVE_BUTTON_SELECTORS:
-            control = card.locator(selector).first
-            try:
-                if await control.count() and await control.is_visible():
-                    return control
-            except Exception:
-                continue
         return None

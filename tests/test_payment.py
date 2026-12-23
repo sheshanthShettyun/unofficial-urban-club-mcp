@@ -13,3 +13,17 @@ def test_parse_qr_src_upi_intent():
 def test_parse_qr_src_garbage():
     assert parse_qr_src(None) == {}
     assert parse_qr_src("https://example.com") == {}
+
+
+def test_save_qr_writes_decoded_bytes_to_the_given_path(tmp_path):
+    import base64
+
+    from src.order.services.checkout import CheckoutService
+
+    service = CheckoutService(page=None)
+    payload = base64.b64encode(b"fake-png-bytes").decode()
+    target = tmp_path / "upi_qr.png"
+    result = service._save_qr({"qr_base64": payload, "format": "png"}, target)
+    assert target.read_bytes() == b"fake-png-bytes"
+    assert str(target) in result["status"]
+    assert result["format"] == "png"

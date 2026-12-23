@@ -4,6 +4,8 @@ from src.order.services.checkout import (
     CheckoutService,
     addresses_from_raw,
     parse_slot_groups,
+    rows_to_addresses,
+    rows_to_slot_groups,
 )
 
 
@@ -22,6 +24,31 @@ def test_parse_slot_groups_keeps_per_service_grouping():
     groups = parse_slot_groups(raw)
     assert groups == [("Fan Repair", ["Today 4-6 PM"]),
                       ("AC Repair", ["Tomorrow 10-12 AM"])]
+
+
+def test_rows_to_addresses_splits_label_from_details():
+    rows = [
+        {"text": "Home\nD2 wing flat 149, Pune 411043"},
+        {"text": "Office\nTower B, Hinjewadi"},
+        {"text": ""},
+    ]
+    out = rows_to_addresses(rows)
+    assert [(a.index, a.label, a.details) for a in out] == [
+        (0, "Home", "D2 wing flat 149, Pune 411043"),
+        (1, "Office", "Tower B, Hinjewadi"),
+    ]
+
+
+def test_rows_to_slot_groups_splits_title_from_slots():
+    rows = [
+        {"text": "Instant\nIn 25 mins"},
+        {"text": "Schedule for later\nSelect your preferred day & time"},
+    ]
+    groups = parse_slot_groups(rows_to_slot_groups(rows))
+    assert groups == [
+        ("Instant", ["In 25 mins"]),
+        ("Schedule for later", ["Select your preferred day & time"]),
+    ]
 
 
 class _FakeCart:
