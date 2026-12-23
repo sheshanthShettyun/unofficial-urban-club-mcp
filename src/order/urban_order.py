@@ -67,6 +67,9 @@ class UrbanOrder:
     async def add_selected(self, name: str) -> bool:
         return await self.browse.add_selected(name)
 
+    async def read_state(self) -> dict | None:
+        return await self.browse.read_state()
+
     async def open_options(self) -> str:
         return await self.service_select.open_options()
 

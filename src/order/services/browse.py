@@ -146,6 +146,48 @@ ADD_IN_SHEET_JS = """
 }
 """
 
+STATE_EXTRACT_JS = """
+() => {
+  const script = [...document.querySelectorAll('script')]
+    .find(s => (s.textContent || '').includes('__PRELOADED_ORION_STATE__'));
+  if (!script) return null;
+  const t = script.textContent;
+  let data;
+  try {
+    data = JSON.parse(t.slice(
+      t.indexOf('{', t.indexOf('__PRELOADED_ORION_STATE__')),
+      t.lastIndexOf('}') + 1
+    ));
+  } catch (e) {
+    return null;
+  }
+  const store = data.customerRequestJourney && data.customerRequestJourney.dataStore;
+  if (!store) return null;
+  const variants = store.variantsData || {};
+  const packages = [];
+  for (const key of Object.keys(store.packagesData || {})) {
+    const p = store.packagesData[key];
+    const price = p.price || {};
+    packages.push({
+      id: key,
+      name: (p.base || {}).name || '',
+      price: price.totalCost == null ? null : price.totalCost,
+      striked: price.strikedOffPrice == null ? null : price.strikedOffPrice,
+      duration: price.duration == null ? null : price.duration,
+      options: (p.availableVariantOptions || []).map(v => ({
+        name: v.lineItemName || '',
+        variantIds: (v.variants || []).map(x => x.variantId),
+      })),
+      selected: (p.selectedVariants || []).map(v => {
+        const d = variants[v.variantId] && variants[v.variantId].details;
+        return (d && d.name) || String(v.variantId);
+      }),
+    });
+  }
+  return { url: location.href, title: document.title, packages };
+}
+"""
+
 SERVICE_PAGE_JS = """
 () => {
   const text = document.body.innerText || '';
@@ -169,6 +211,47 @@ SERVICE_PAGE_JS = """
 class BrowseHit:
     name: str
     url: str
+
+
+@dataclass(frozen=True)
+class VariantOption:
+    name: str
+    variant_ids: tuple[int, ...]
+
+
+@dataclass(frozen=True)
+class LivePackage:
+    id: str
+    name: str
+    price: int | None
+    duration: int | None
+    options: tuple[VariantOption, ...]
+    selected: tuple[str, ...]
+
+
+def parse_live_packages(raw: dict | None) -> list[LivePackage]:
+    """Turn the page's preloaded-state packages into typed records."""
+    if not raw:
+        return []
+    out: list[LivePackage] = []
+    for p in raw.get("packages") or []:
+        out.append(
+            LivePackage(
+                id=str(p.get("id") or ""),
+                name=(p.get("name") or "").strip(),
+                price=p.get("price"),
+                duration=p.get("duration"),
+                options=tuple(
+                    VariantOption(
+                        name=o.get("name") or "",
+                        variant_ids=tuple(o.get("variantIds") or ()),
+                    )
+                    for o in p.get("options") or ()
+                ),
+                selected=tuple(p.get("selected") or ()),
+            )
+        )
+    return out
 
 
 def as_uc_url(service: str) -> str:
@@ -284,6 +367,10 @@ class BrowseService(BaseService):
         Never a payment control: 'Add' only puts the service in the cart.
         """
         return await self.page.evaluate(ADD_IN_SHEET_JS, name)
+
+    async def read_state(self) -> dict | None:
+        """Structured page data from the app's preloaded state (no clicking)."""
+        return await self.page.evaluate(STATE_EXTRACT_JS)
 
     async def read_service_page(self, url: str) -> dict:
         await self.page.goto(url, wait_until="domcontentloaded", timeout=60000)

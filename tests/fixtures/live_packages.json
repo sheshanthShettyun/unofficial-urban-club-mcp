@@ -1,0 +1,60 @@
+{
+  "url": "https://www.urbancompany.com/pune-electrician-density",
+  "title": "Top Electrician services in Pune, India at your home",
+  "packages": [
+    {
+      "id": "68773#null",
+      "name": "Fan regulator replace/install",
+      "price": 89,
+      "striked": 89,
+      "duration": 30,
+      "options": [
+        {
+          "name": "Replacement",
+          "variantIds": [
+            30076
+          ]
+        },
+        {
+          "name": "Installation",
+          "variantIds": [
+            50934
+          ]
+        }
+      ],
+      "selected": [
+        "Replacement"
+      ]
+    },
+    {
+      "id": "71144#null",
+      "name": "Fan repair",
+      "price": 229,
+      "striked": 229,
+      "duration": 30,
+      "options": [
+        {
+          "name": "Regular Ceiling Fan",
+          "variantIds": [
+            39313
+          ]
+        },
+        {
+          "name": "Decorative Ceiling Fan",
+          "variantIds": [
+            50936
+          ]
+        },
+        {
+          "name": "Wall Fan",
+          "variantIds": [
+            50966
+          ]
+        }
+      ],
+      "selected": [
+        "Regular fan repair"
+      ]
+    }
+  ]
+}

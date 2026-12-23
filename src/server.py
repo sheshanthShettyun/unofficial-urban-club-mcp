@@ -16,7 +16,7 @@ from mcp.server.mcpserver import MCPServer
 from . import config
 from .auth import UrbanAuth
 from .catalog.index import CatalogIndex, ServiceMatch
-from .order.services.browse import as_uc_url
+from .order.services.browse import as_uc_url, parse_live_packages
 from .order.services.checkout import Address
 from .order.urban_order import UrbanOrder
 from .utils.text import capture_stdout
@@ -248,9 +248,20 @@ async def get_service_options(service: str) -> str:
         if service.startswith("http") or service.startswith("/"):
             url = as_uc_url(service)
             data = await order.read_service_page(url)
-            result = _lines(
-                f"Service page: {data.get('title', '')} ({url})", data.get("text", "")
-            )
+            packages = parse_live_packages(await order.read_state())
+            lines = [f"Service page: {data.get('title', '')} ({url})"]
+            for pkg in packages:
+                line = f"- {pkg.name}"
+                if pkg.price is not None:
+                    line += f" – ₹{pkg.price}"
+                if pkg.duration:
+                    line += f" ({pkg.duration} min)"
+                if pkg.options:
+                    line += " | options: " + "; ".join(o.name for o in pkg.options)
+                lines.append(line)
+            if not packages:
+                lines.append(data.get("text", ""))
+            result = _lines(*lines)
         else:
             data = await order.open_result(service)
             result = _lines(
