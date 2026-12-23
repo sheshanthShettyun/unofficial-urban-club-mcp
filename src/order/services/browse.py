@@ -131,31 +131,50 @@ OPEN_PACKAGE_JS = """
 ADD_BUTTON_COORDS_JS = """
 (name) => {
   const target = name.toLowerCase();
-  const rows = [...document.querySelectorAll('div')]
+  const row = [...document.querySelectorAll('div')]
     .filter(d => {
       const t = (d.innerText || '').toLowerCase();
-      return t.includes(target) && t.includes('₹') && t.includes('add') && t.length < 800;
+      return t.includes(target) && t.includes('₹') && d.innerText.length < 400;
     })
-    .sort((a, b) => a.innerText.length - b.innerText.length);
-  const row = rows[0];
+    .sort((a, b) => a.innerText.length - b.innerText.length)[0];
   if (!row) return null;
-  const add = [...row.querySelectorAll('[role="button"], button')]
-    .find(b => (b.innerText || '').trim().toLowerCase() === 'add');
-  if (!add) return null;
-  add.scrollIntoView({ block: 'center' });
-  const rect = add.getBoundingClientRect();
-  if (!rect.width || !rect.height) return null;
-  return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
+  // The Add button is not inside the row itself: walk up until we find it.
+  let container = row;
+  for (let i = 0; i < 6 && container; i++, container = container.parentElement) {
+    const add = [...container.querySelectorAll('[role="button"], button')]
+      .find(b => (b.innerText || '').trim().toLowerCase() === 'add');
+    if (!add) continue;
+    add.scrollIntoView({ block: 'center' });
+    const rect = add.getBoundingClientRect();
+    if (!rect.width || !rect.height) return null;
+    return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
+  }
+  return null;
+}
+"""
+
+SHEET_OPEN_JS = """
+(name) => {
+  const target = name.toLowerCase();
+  return [...document.querySelectorAll('div')].some(d => {
+    const t = (d.innerText || '').toLowerCase();
+    return t.includes(target) && t.includes('₹') && t.length > 1000 && t.length < 8000
+      && [...d.querySelectorAll('[role="button"], button')]
+        .some(b => (b.innerText || '').trim().toLowerCase() === 'add');
+  });
 }
 """
 
 DONE_COORDS_JS = """
 () => {
-  const el = [...document.querySelectorAll('[role="button"], button')]
-    .find(b => (b.innerText || '').trim().toLowerCase() === 'done');
+  const els = [...document.querySelectorAll('[role="button"], button')]
+    .filter(b => (b.innerText || '').trim().toLowerCase() === 'done');
+  const el = els.find(b => {
+    const r = b.getBoundingClientRect();
+    return r.width && r.height && r.y > window.innerHeight * 0.6;
+  });
   if (!el) return null;
   const rect = el.getBoundingClientRect();
-  if (!rect.width || !rect.height) return null;
   return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
 }
 """
@@ -363,11 +382,20 @@ class BrowseService(BaseService):
         return await self.page.evaluate(PACKAGE_TEXTS_JS)
 
     async def open_package(self, name: str) -> dict:
-        """Open a package card's details sheet; return its text."""
-        opened = await self.page.evaluate(OPEN_PACKAGE_JS, name)
-        if not opened:
+        """Open a package card's details sheet; retries until the sheet is up."""
+        for _attempt in range(3):
+            opened = await self.page.evaluate(OPEN_PACKAGE_JS, name)
+            if not opened:
+                return {"opened": False, "sheet": ""}
+            try:
+                await self.page.wait_for_function(
+                    SHEET_OPEN_JS, arg=name, timeout=4000
+                )
+                break
+            except Exception:
+                continue
+        else:
             return {"opened": False, "sheet": ""}
-        await self.page.wait_for_timeout(1500)
         sheet = await self.page.evaluate(SHEET_TEXT_JS, name)
         return {"opened": True, "sheet": sheet}
 
