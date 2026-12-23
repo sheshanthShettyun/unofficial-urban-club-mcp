@@ -8,7 +8,9 @@ live in this module only.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from urllib.parse import urlparse
 
+from ... import config
 from .base import BaseService
 
 BASE_URL = "https://www.urbancompany.com"
@@ -466,17 +468,36 @@ class BrowseService(BaseService):
         return hits
 
     async def open_category(self, name: str) -> str:
-        """Navigate to the first anchor whose text or URL matches `name`.
+        """Navigate to the first same-city anchor whose text or URL matches `name`.
 
         The React shell renders anchors after domcontentloaded, so re-list a
-        few times before giving up.
+        few times before giving up. Same-city links are preferred: footer
+        links to other cities also match a bare token like "ac".
         """
         token = name.lower()
+        city = config.city()
+
+        def in_city(url: str) -> bool:
+            first = urlparse(url).path.strip("/").split("/")[0].lower()
+            return first == city or first.startswith(f"{city}-")
+
         for _attempt in range(5):
-            for hit in await self.list_services():
+            hits = await self.list_services()
+            ordered = [h for h in hits if in_city(h.url)] + [
+                h for h in hits if not in_city(h.url)
+            ]
+            for hit in ordered:
                 if token in hit.name.lower() or token in hit.url.lower():
+                    url = hit.url
+                    if not in_city(url):
+                        # Footer link for another city: rewrite the city
+                        # prefix to ours instead of following it.
+                        parsed = urlparse(url)
+                        first = parsed.path.strip("/").split("/")[0]
+                        if "-" in first:
+                            url = f"{parsed.scheme}://{parsed.netloc}/{city}-{first.split('-', 1)[1]}"
                     await self.page.goto(
-                        hit.url, wait_until="domcontentloaded", timeout=60000
+                        url, wait_until="domcontentloaded", timeout=60000
                     )
                     # Let the React shell render before callers start clicking.
                     try:
