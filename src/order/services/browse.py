@@ -112,8 +112,9 @@ OPEN_PACKAGE_JS = """
   const target = name.toLowerCase();
   const cards = [...document.querySelectorAll('div')]
     .filter(d => {
-      const t = (d.innerText || '').toLowerCase();
-      return t.includes(target) && t.includes('₹') && t.length < 800
+      const t = (d.innerText || '').toLowerCase().trim();
+      const firstLine = t.split('\\n')[0].trim();
+      return firstLine === target && t.includes('₹') && t.length < 800
         && d.querySelector('button, [role="button"]');
     })
     .sort((a, b) => a.innerText.length - b.innerText.length);
@@ -127,22 +128,35 @@ OPEN_PACKAGE_JS = """
 }
 """
 
-ADD_IN_SHEET_JS = """
+ADD_BUTTON_COORDS_JS = """
 (name) => {
   const target = name.toLowerCase();
-  const holders = [...document.querySelectorAll('div')]
+  const rows = [...document.querySelectorAll('div')]
     .filter(d => {
       const t = (d.innerText || '').toLowerCase();
-      return t.includes(target) && t.includes('₹') && t.includes('add') && t.length < 2000;
+      return t.includes(target) && t.includes('₹') && t.includes('add') && t.length < 800;
     })
     .sort((a, b) => a.innerText.length - b.innerText.length);
-  const sheet = holders[0];
-  if (!sheet) return false;
-  const add = [...sheet.querySelectorAll('[role="button"], button')]
+  const row = rows[0];
+  if (!row) return null;
+  const add = [...row.querySelectorAll('[role="button"], button')]
     .find(b => (b.innerText || '').trim().toLowerCase() === 'add');
-  if (!add) return false;
-  add.click();
-  return true;
+  if (!add) return null;
+  add.scrollIntoView({ block: 'center' });
+  const rect = add.getBoundingClientRect();
+  if (!rect.width || !rect.height) return null;
+  return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
+}
+"""
+
+DONE_COORDS_JS = """
+() => {
+  const el = [...document.querySelectorAll('[role="button"], button')]
+    .find(b => (b.innerText || '').trim().toLowerCase() === 'done');
+  if (!el) return null;
+  const rect = el.getBoundingClientRect();
+  if (!rect.width || !rect.height) return null;
+  return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
 }
 """
 
@@ -362,11 +376,23 @@ class BrowseService(BaseService):
         return await self.page.evaluate(CLICK_TEXT_JS, option)
 
     async def add_selected(self, name: str) -> bool:
-        """Click Add inside the open sheet for `name`.
+        """Add the variant row matching `name` to the cart with a real click.
 
-        Never a payment control: 'Add' only puts the service in the cart.
+        JS `.click()` does not trigger the site's React Native handlers, so
+        this finds the row's Add button and clicks its coordinates with the
+        mouse. 'Add' only puts the service in the cart – never a payment.
         """
-        return await self.page.evaluate(ADD_IN_SHEET_JS, name)
+        coords = await self.page.evaluate(ADD_BUTTON_COORDS_JS, name)
+        if not coords:
+            return False
+        await self.page.mouse.click(coords["x"], coords["y"])
+        await self.page.wait_for_timeout(1200)
+        # The sheet keeps a mini-cart; Done commits it to the real cart.
+        done = await self.page.evaluate(DONE_COORDS_JS)
+        if done:
+            await self.page.mouse.click(done["x"], done["y"])
+            await self.page.wait_for_timeout(1200)
+        return True
 
     async def read_state(self) -> dict | None:
         """Structured page data from the app's preloaded state (no clicking)."""
