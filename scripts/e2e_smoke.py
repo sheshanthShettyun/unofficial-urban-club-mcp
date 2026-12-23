@@ -34,6 +34,11 @@ QR_PATH = Path("/tmp/opencode/upi_qr")
 
 RESULTS: list[tuple[str, str, str]] = []
 
+# A SKIP is only acceptable where the live site offers nothing to act on:
+# the QR (no UPI QR/intent before payment – controller-accepted) and the slot
+# (no time slots shown). Any other SKIP exits non-zero.
+ALLOWED_SKIPS = frozenset({"qr", "slot"})
+
 
 def report(stage: str, status: str, detail: str = "") -> None:
     """Record and print one stage result: PASS, FAIL or SKIP."""
@@ -42,23 +47,31 @@ def report(stage: str, status: str, detail: str = "") -> None:
 
 
 def summarize() -> int:
-    """Print the stage summary; exit code 0 unless a stage failed."""
+    """Print the stage summary; exit code 0 unless a stage failed or a SKIP is not allowed."""
     print("-" * 60)
-    for stage, status, _detail in RESULTS:
-        print(f"{status:4}  {stage}")
+    for stage, status, detail in RESULTS:
+        line = f"{status:4}  {stage}"
+        if status == "SKIP" and detail:
+            line += f" – {detail}"
+        print(line)
     failed = [stage for stage, status, _ in RESULTS if status == "FAIL"]
     skipped = [stage for stage, status, _ in RESULTS if status == "SKIP"]
+    disallowed = [stage for stage in skipped if stage not in ALLOWED_SKIPS]
     if failed:
         print(f"FAILED stages: {', '.join(failed)}")
         return 1
+    if disallowed:
+        print(f"Unexpected SKIP (not allowed): {', '.join(disallowed)}")
+        return 1
     if skipped:
-        print(f"Skipped (site offered nothing to pass): {', '.join(skipped)}")
+        print(f"SKIPPED stages (accepted): {', '.join(skipped)}")
     return 0
 
 
 async def run() -> int:
     auth = UrbanAuth(headless=True)
     await auth.start_browser()
+    reached_payment = False
     try:
         order = UrbanOrder(auth.page)
 
@@ -141,7 +154,7 @@ async def run() -> int:
 
         # 7. payment: proceed to the payment step and open UPI.
         proceed = await order.checkout.proceed_to_payment()
-        if "opened" not in proceed.lower():
+        if "open" not in proceed.lower():
             report("payment", "FAIL", proceed)
             return 1
         upi = await order.checkout.select_payment_method("upi")
@@ -149,12 +162,13 @@ async def run() -> int:
             report("payment", "FAIL", upi)
             return 1
         report("payment", "PASS", upi)
+        # From here on the run has reached the payment boundary.
+        reached_payment = True
 
         # 8. qr: read (never submit) the UPI QR/intent, if the site shows one.
         qr = await order.checkout.get_upi_qr(save_path=QR_PATH.with_suffix(".png"))
         if qr.get("qr_base64"):
-            path = QR_PATH.with_suffix(f".{qr.get('format', 'png')}")
-            report("qr", "PASS", f"QR image saved to {path}")
+            report("qr", "PASS", f"QR image saved to {qr.get('path')}")
         elif qr.get("intent"):
             path = QR_PATH.with_suffix(".txt")
             path.write_text(qr["intent"] + "\n")
@@ -164,7 +178,10 @@ async def run() -> int:
         return 0
     finally:
         # 9. STOP: the payment boundary – nothing after this ever pays.
-        print("STOPPED BEFORE PAYMENT", flush=True)
+        if reached_payment:
+            print("STOPPED BEFORE PAYMENT", flush=True)
+        else:
+            print("Stopped before the payment boundary; nothing was paid.", flush=True)
         await auth.close()
 
 

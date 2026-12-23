@@ -67,7 +67,54 @@ ITEM_DECREMENT_JS = """
 }
 """
 
+# Activate the decrement control without a mouse (JS click, or focus for a
+# keyboard press). The mouse path is in ITEM_DECREMENT_JS.
+DECREMENT_ACTIVATE_JS = """
+(args) => {
+  const target = (args.name || '').toLowerCase();
+  const controls = [...document.querySelectorAll('[role="button"], button')]
+    .map(el => {
+      const label = (el.getAttribute('aria-label') || '').toLowerCase();
+      const match = label.match(/total item count will become(\\d+)/);
+      const rect = el.getBoundingClientRect();
+      return { el, label, target: match ? parseInt(match[1], 10) : null, rect };
+    })
+    .filter(x => x.target !== null && x.rect.width && x.rect.height &&
+                 (!target || x.label.includes(target)));
+  if (!controls.length) return null;
+  controls.sort((a, b) => a.target - b.target);
+  const control = controls[0].el;
+  if (args.method === 'js') { control.click(); return 'js'; }
+  if (args.method === 'focus') {
+    control.focus();
+    return document.activeElement === control ? 'focus' : null;
+  }
+  return null;
+}
+"""
+
+# How a line-item minus is activated, in order, until the cart changes.
+REMOVAL_METHODS: tuple[str, ...] = ("mouse", "js", "enter", "space")
+
 _PRICE_RE = re.compile(r"^₹\s*([\d,]+)")
+
+
+def cart_signature(data: dict | None) -> tuple:
+    """What a successful cart change must alter: the bill and priced items.
+
+    Comparing this instead of the item count means a quantity decrement
+    (2 -> 1) counts as progress, not as a failure.
+    """
+    if not data:
+        return ()
+    return (
+        str(data.get("amount_to_pay") or ""),
+        str(data.get("total") or ""),
+        tuple(
+            (str(item.get("name") or ""), tuple(item.get("prices") or []))
+            for item in data.get("items") or []
+        ),
+    )
 
 
 @dataclass(frozen=True)
@@ -263,28 +310,21 @@ class CartService(BaseService):
         if not await self.open_cart():
             return "Cart drawer did not open."
         removed = 0
+        last_method = ""
         for _ in range(quantity):
-            before = await self._cart_data()
-            if before is None:
+            last_method = await self._try_remove(item_name) or ""
+            if not last_method:
                 break
-            if await self._decrement_item(item_name) is None:
-                break
-            await self.page.wait_for_timeout(1200)
-            after = await self._cart_data()
-            if after is not None and len(after.get("items") or []) >= len(
-                before.get("items") or []
-            ):
-                return (
-                    f"Could not remove {item_name!r}: the site opened the item "
-                    "sheet instead of decrementing the cart."
-                )
             removed += 1
         if removed == 0:
-            return f"Could not remove {item_name!r} from cart."
-        return f"Removed {removed} x {item_name!r} from cart."
+            return (
+                f"Could not remove {item_name!r} from cart: mouse, JS and "
+                "keyboard activation of its minus all left the cart unchanged."
+            )
+        return f"Removed {removed} x {item_name!r} from cart ({last_method})."
 
     async def clear_cart(self) -> str:
-        """Remove every line item by decrementing (bounded, honest about blocks)."""
+        """Remove every line item by any activation method (bounded)."""
         if not await self.open_cart():
             return "Cart drawer did not open."
         removed = 0
@@ -296,19 +336,55 @@ class CartService(BaseService):
                     if removed
                     else "Cart is already empty."
                 )
-            count_before = len(data["items"])
-            if await self._decrement_item() is None:
-                return f"Could not remove item from cart ({removed} removed so far)."
-            await self.page.wait_for_timeout(1200)
-            data = await self._cart_data()
-            if data is not None and len(data["items"]) >= count_before:
+            if not await self._try_remove():
                 return (
-                    "Could not remove items on the checkout page: its line-item "
-                    "steppers open the item sheet instead of removing. "
-                    f"({removed} removed so far)."
+                    "Could not remove items on the checkout page: mouse, JS and "
+                    "keyboard activation of the line-item minus all left the cart "
+                    f"unchanged ({removed} removed so far)."
                 )
             removed += 1
         return f"Stopped after 30 removals ({removed} removed); cart may not be empty."
+
+    async def _try_remove(self, name: str = "") -> str | None:
+        """Activate a minus with each method until the cart changes; return it."""
+        before = await self._cart_data()
+        if before is None:
+            return None
+        signature = cart_signature(before)
+        for method in REMOVAL_METHODS:
+            if not await self._activate_decrement(name, method):
+                continue
+            after = await self._cart_data()
+            if after is not None and cart_signature(after) != signature:
+                return method
+            # A failed activation can leave a sheet open over the page.
+            try:
+                await self.page.keyboard.press("Escape")
+                await self.page.wait_for_timeout(400)
+            except Exception:
+                pass
+        return None
+
+    async def _activate_decrement(self, name: str, method: str) -> bool:
+        """Activate a line-item minus by mouse, JS click or keyboard press."""
+        if method == "mouse":
+            coords = await self.page.evaluate(ITEM_DECREMENT_JS, name)
+            if not coords:
+                return False
+            await self.page.mouse.click(coords["x"], coords["y"])
+        elif method == "js":
+            if not await self.page.evaluate(
+                DECREMENT_ACTIVATE_JS, {"name": name, "method": "js"}
+            ):
+                return False
+        else:  # focus the control, then press a key
+            if not await self.page.evaluate(
+                DECREMENT_ACTIVATE_JS, {"name": name, "method": "focus"}
+            ):
+                return False
+            await self.page.keyboard.press("Enter" if method == "enter" else "Space")
+        await self.page.wait_for_timeout(1200)
+        return True
 
     # -- Page helpers ------------------------------------------------------
 
@@ -330,15 +406,6 @@ class CartService(BaseService):
         if not data["items"] and not data["amount_to_pay"]:
             return None
         return data
-
-    async def _decrement_item(self, name: str = "") -> dict | None:
-        """Click the minus control of `name` (any item when empty)."""
-        coords = await self.page.evaluate(ITEM_DECREMENT_JS, name)
-        if not coords:
-            return None
-        await self.page.mouse.click(coords["x"], coords["y"])
-        await self.page.wait_for_timeout(1200)
-        return coords
 
     async def _first_visible(self, selectors: tuple[str, ...], root=None):
         """First visible locator among `selectors`, or None."""

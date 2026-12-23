@@ -115,3 +115,77 @@ def test_click_text_refuses_final_payment_label():
     service = BaseService(page=None)
     with pytest.raises(UnsafeClickError):
         asyncio.run(service._click_text("Pay Now"))
+
+
+def test_conditional_payment_label_detected():
+    from src.order.services.base import is_conditional_payment_click
+
+    assert is_conditional_payment_click("Proceed to pay")
+    assert not is_conditional_payment_click("Proceed")
+    assert not is_conditional_payment_click("Proceed to checkout")
+
+
+class _VisibleLocator:
+    @property
+    def first(self):
+        return self
+
+    async def count(self) -> int:
+        return 1
+
+    async def is_visible(self) -> bool:
+        return True
+
+
+class _UpiFormPage:
+    """Page where the UPI-ID input is visible and the pay label is clickable."""
+
+    def __init__(self):
+        self.clicked = False
+        self.mouse = self
+
+    def locator(self, selector):
+        return _VisibleLocator()
+
+    async def evaluate(self, script, arg):
+        return {"x": 10, "y": 20, "text": "Proceed to pay"}
+
+    async def click(self, x, y):
+        self.clicked = True
+
+
+def test_click_text_refuses_pay_when_upi_form_is_open():
+    page = _UpiFormPage()
+    service = BaseService(page=page)
+    with pytest.raises(UnsafeClickError):
+        asyncio.run(service._click_text("Proceed to pay"))
+    assert page.clicked is False
+
+
+class _IdlePage:
+    async def wait_for_timeout(self, ms: int) -> None:
+        pass
+
+
+class _ExactRecorder(BaseService):
+    def __init__(self):
+        super().__init__(page=_IdlePage())
+        self.calls: list[tuple[str, bool]] = []
+
+    async def _text_coords(self, text, exact=True):
+        self.calls.append((text, exact))
+        return None
+
+
+def test_click_text_matches_exactly_by_default():
+    service = _ExactRecorder()
+    assert asyncio.run(service._click_text("Proceed", attempts=1)) is False
+    assert service.calls == [("Proceed", True)]
+
+
+def test_safe_click_refuses_pay_on_upi_form():
+    locator = FakeLocator("Proceed to pay")
+    service = BaseService(page=_UpiFormPage())
+    with pytest.raises(UnsafeClickError):
+        asyncio.run(service._safe_click(locator, "pay"))
+    assert locator.clicked is False

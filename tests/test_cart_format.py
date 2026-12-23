@@ -87,3 +87,15 @@ def test_parse_checkout_text_empty_page():
         "amount_to_pay": "",
         "address": "",
     }
+
+
+def test_cart_signature_changes_on_quantity_decrement():
+    from src.order.services.cart import cart_signature
+
+    before = {"amount_to_pay": "₹664", "total": "₹732",
+              "items": [{"name": "Regular fan repair", "prices": ["₹206", "₹229"]}]}
+    after = {"amount_to_pay": "₹435", "total": "₹480",
+             "items": [{"name": "Regular fan repair", "prices": ["₹206", "₹229"]}]}
+    # Same item count, different bill: a quantity decrement is progress.
+    assert cart_signature(before) != cart_signature(after)
+    assert cart_signature(before) == cart_signature(dict(before))

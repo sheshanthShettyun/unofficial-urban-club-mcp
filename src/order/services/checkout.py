@@ -151,9 +151,13 @@ def addresses_from_raw(raw: list[dict]) -> list[Address]:
     return addresses
 
 
-def rows_to_addresses(rows: list[dict]) -> list[Address]:
-    """Split each modal row's text: first line is the label, the rest details."""
-    raw: list[dict] = []
+def entries_from_rows(rows: list[dict]) -> list[dict]:
+    """Enrich radio rows with label/details; drop rows without text.
+
+    Keeping this one filtered list means callers index labels and click
+    coordinates of the same entries.
+    """
+    entries: list[dict] = []
     for row in rows or []:
         lines = [
             line.strip()
@@ -162,8 +166,22 @@ def rows_to_addresses(rows: list[dict]) -> list[Address]:
         ]
         if not lines:
             continue
-        raw.append({"label": lines[0], "details": ", ".join(lines[1:])})
-    return addresses_from_raw(raw)
+        entries.append(
+            {
+                **row,
+                "label": lines[0],
+                "details": ", ".join(lines[1:]),
+            }
+        )
+    return entries
+
+
+def rows_to_addresses(rows: list[dict]) -> list[Address]:
+    """Split each modal row's text: first line is the label, the rest details."""
+    entries = entries_from_rows(rows)
+    return addresses_from_raw(
+        [{"label": e["label"], "details": e["details"]} for e in entries]
+    )
 
 
 def rows_to_slot_groups(rows: list[dict]) -> list[dict]:
@@ -241,21 +259,26 @@ class CheckoutService(BaseService):
         """Click the saved address at `index`, as returned by get_addresses."""
         if not await self._open_address_modal():
             return "Address modal did not open."
-        rows = await self._radio_rows()
-        addresses = rows_to_addresses(rows)
-        if not addresses:
+        # One filtered list: labels and click coordinates stay aligned even
+        # when the modal renders text-less radio rows.
+        entries = entries_from_rows(await self._radio_rows())
+        if not entries:
             return "No saved addresses found."
-        if not 0 <= index < len(rows):
-            return f"Address index {index} out of range (0-{len(rows) - 1})."
-        chosen = addresses[index]
+        if not 0 <= index < len(entries):
+            return f"Address index {index} out of range (0-{len(entries) - 1})."
+        chosen = entries[index]
         # The radio itself is unlabeled; click it at its measured position.
-        await self.page.mouse.click(rows[index]["x"], rows[index]["y"])
+        await self.page.mouse.click(chosen["x"], chosen["y"])
         await self.page.wait_for_timeout(800)
         if not await self._click_text("Proceed"):
             return "Could not confirm the address (Proceed button)."
-        await self._wait_for_text_gone(ADDRESS_MODAL_HINT, 10000)
-        suffix = f" – {chosen.details}" if chosen.details else ""
-        return f"Selected address {index}: {chosen.label}{suffix}"
+        if not await self._wait_for_text_gone(ADDRESS_MODAL_HINT, 10000):
+            return (
+                f"Clicked address {index} ({chosen['label']}) but the address "
+                "modal stayed open."
+            )
+        suffix = f" – {chosen['details']}" if chosen["details"] else ""
+        return f"Selected address {index}: {chosen['label']}{suffix}"
 
     async def get_slots(self) -> list[tuple[str, list[str]]]:
         """Open the slot sheet and read its options, grouped per row."""
@@ -287,8 +310,13 @@ class CheckoutService(BaseService):
         if not await self._click_text(service):
             return f"Could not select slot {candidate!r}."
         # The sheet's bottom button commits the slot and returns to checkout.
-        if await self._click_text("Proceed to checkout"):
-            await self._wait_for_text_gone(SLOT_SHEET_HINT, 10000)
+        if not await self._click_text("Proceed to checkout"):
+            return (
+                f"Selected slot {candidate!r} but could not commit it "
+                "(no Proceed to checkout button)."
+            )
+        if not await self._wait_for_text_gone(SLOT_SHEET_HINT, 10000):
+            return "Clicked Proceed to checkout but the slot sheet stayed open."
         return f"Selected slot for {service}: {candidate}"
 
     # -- Payment boundary --------------------------------------------------
@@ -297,6 +325,8 @@ class CheckoutService(BaseService):
         """Open the payment step from the checkout page; never pays."""
         if await self._wait_for_text(PAYMENT_PAGE_HINT, 1000):
             return "Payment step is already open."
+        if await self._upi_pay_form_open():
+            return "UPI-ID form is open; refusing to click its pay control."
         if not await self._click_text(PROCEED_TO_PAY_TEXT, attempts=2):
             return "No Proceed to pay control found; open the cart or checkout first."
         if await self._wait_for_text(PAYMENT_PAGE_HINT, 15000):
@@ -308,14 +338,14 @@ class CheckoutService(BaseService):
         if method.strip().lower() != "upi":
             return f"Unsupported payment method {method!r}: only 'upi' is allowed here."
         if not await self._wait_for_text(PAYMENT_PAGE_HINT, 1000):
-            opened = await self.proceed_to_payment()
-            if "opened" not in opened.lower():
-                return opened
+            # Never re-click "Proceed to pay" here: on the UPI form it pays.
+            return "Payment step is not open; run proceed_to_payment first."
         if not await self._wait_for_text("UPI", 5000):
             return "UPI option not found in the payment widget."
         # The UPI card is the default section; its only control is UPI-ID entry.
         if await self._click_text(UPI_ENTRY_TEXT, attempts=2):
-            await self._wait_for_text(UPI_FORM_HINT, 8000)
+            if not await self._wait_for_text(UPI_FORM_HINT, 8000):
+                return "Clicked 'Add a new UPI ID' but the UPI-ID form did not open."
             apps = await self._upi_apps(self.page)
             suffix = f" Apps offered: {', '.join(apps)}." if apps else ""
             return (
@@ -389,6 +419,7 @@ class CheckoutService(BaseService):
                 f"QR saved to {path.resolve()} and opened for scanning. Scan it "
                 "in your UPI app and pay manually – this tool never confirms payment."
             ),
+            "path": str(path.resolve()),
             "qr_base64": parsed["qr_base64"],
             "format": parsed.get("format", "png"),
         }

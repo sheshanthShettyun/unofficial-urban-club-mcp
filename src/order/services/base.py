@@ -21,6 +21,13 @@ FORBIDDEN_CLICK_TEXTS: tuple[str, ...] = (
     "place order",
 )
 
+# Labels that are safe only in one context: "Proceed to pay" advances checkout
+# to the payment step, but the same label on the UPI-ID form sends a collect
+# request. The guard refuses it while the UPI-ID form is open.
+CONDITIONAL_PAYMENT_TEXTS: tuple[str, ...] = ("proceed to pay",)
+UPI_FORM_MARKERS: tuple[str, ...] = ("Add new UPI",)
+UPI_ID_INPUT = "input[placeholder*='@upi']"
+
 
 class UnsafeClickError(RuntimeError):
     """Raised when a click would trigger a final payment/order action."""
@@ -32,18 +39,26 @@ def is_forbidden_click(text: str) -> bool:
     return any(forbidden in normalized for forbidden in FORBIDDEN_CLICK_TEXTS)
 
 
-# Coordinates of the smallest *visible* element whose text equals (or starts
-# with) the wanted label. Measured right before every click: React Native Web
-# re-renders and a stale position would click the wrong element.
+def is_conditional_payment_click(text: str) -> bool:
+    """True when the label is a payment trigger outside its one safe context."""
+    normalized = text.lower().strip()
+    return any(item in normalized for item in CONDITIONAL_PAYMENT_TEXTS)
+
+
+# Coordinates of the smallest *visible* element whose text equals the wanted
+# label (exact) or starts with it (prefix mode). Measured right before every
+# click: React Native Web re-renders and a stale position would click the
+# wrong element.
 TEXT_COORDS_JS = """
-(text) => {
-  const target = text.toLowerCase();
+(args) => {
+  const target = args.text.toLowerCase();
+  const exactOnly = args.exact !== false;
   const els = [...document.querySelectorAll(
       '[role="button"], button, a[href], input, label, div, p, span, h1, h2, h3, h4'
     )]
     .map(el => ({ el, text: (el.innerText || '').trim().toLowerCase(), rect: el.getBoundingClientRect() }))
     .filter(x => x.text && x.rect.width && x.rect.height &&
-                 (x.text === target || x.text.startsWith(target)))
+                 (x.text === target || (!exactOnly && x.text.startsWith(target))))
     .sort((a, b) => {
       const exact = (a.text === target ? 0 : 1) - (b.text === target ? 0 : 1);
       if (exact) return exact;
@@ -68,28 +83,53 @@ class BaseService:
     # The live site is React Native Web with hashed classes, so controls are
     # found by their visible text and clicked at measured coordinates.
 
-    async def _text_coords(self, text: str) -> dict | None:
+    async def _text_coords(self, text: str, exact: bool = True) -> dict | None:
         """Center coordinates of the smallest visible element labelled `text`."""
-        return await self.page.evaluate(TEXT_COORDS_JS, text)
+        return await self.page.evaluate(
+            TEXT_COORDS_JS, {"text": text, "exact": exact}
+        )
 
-    async def _click_text(self, text: str, attempts: int = 3) -> bool:
+    async def _upi_pay_form_open(self) -> bool:
+        """True when the UPI-ID form (whose pay button is a collect request) is open."""
+        try:
+            input_el = self.page.locator(UPI_ID_INPUT).first
+            if await input_el.count() and await input_el.is_visible():
+                return True
+        except Exception:
+            pass
+        for marker in UPI_FORM_MARKERS:
+            if await self._wait_for_text(marker, 300):
+                return True
+        return False
+
+    async def _click_text(
+        self, text: str, attempts: int = 3, exact: bool = True
+    ) -> bool:
         """Real mouse click on the element labelled `text`, re-measured per try.
 
-        Refuses outright when the requested label names a final payment or
-        order action; the guard also re-checks the element's own text so a
-        generic label cannot smuggle in a pay button.
+        Exact matching by default, so "Proceed" can never prefix-match
+        "Proceed to pay". Refuses outright when the requested label names a
+        final payment or order action; the guard also re-checks the element's
+        own text and the UPI-form context so a generic label cannot smuggle
+        in a collect/payment trigger.
         """
         if is_forbidden_click(text):
             raise UnsafeClickError(
                 f"Refusing to click {text!r}: it would trigger a payment."
             )
         for _ in range(attempts):
-            coords = await self._text_coords(text)
+            coords = await self._text_coords(text, exact=exact)
             if coords:
-                if is_forbidden_click(str(coords.get("text") or "")):
+                matched = str(coords.get("text") or "")
+                if is_forbidden_click(matched):
                     raise UnsafeClickError(
                         f"Refusing to click {text!r}: matched "
-                        f"{coords.get('text')!r}, a payment control."
+                        f"{matched!r}, a payment control."
+                    )
+                if is_conditional_payment_click(matched) and await self._upi_pay_form_open():
+                    raise UnsafeClickError(
+                        f"Refusing to click {matched!r}: the UPI-ID form is "
+                        "open, so it would send a collect request."
                     )
                 await self.page.mouse.click(coords["x"], coords["y"])
                 await self.page.wait_for_timeout(800)
@@ -164,6 +204,11 @@ class BaseService:
         if is_forbidden_click(text):
             raise UnsafeClickError(
                 f"Refusing to click {description}: {text!r} would trigger a payment."
+            )
+        if is_conditional_payment_click(text) and await self._upi_pay_form_open():
+            raise UnsafeClickError(
+                f"Refusing to click {description}: {text!r} on the UPI-ID form "
+                "would send a collect request."
             )
 
         try:
