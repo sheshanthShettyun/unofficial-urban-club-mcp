@@ -10,7 +10,7 @@ from __future__ import annotations
 import sqlite3
 from pathlib import Path
 
-DOMAIN_SUFFIX = "urbancompany.com"
+DOMAIN_SUFFIXES = ("urbancompany.com", "urbanclap.com")
 
 PROFILE_GLOBS = (
     "~/.config/zen/*/cookies.sqlite",
@@ -27,18 +27,22 @@ def find_cookie_db() -> Path | None:
     return None
 
 
-def read_domain_cookies(db_path: Path, domain_suffix: str = DOMAIN_SUFFIX) -> list[dict]:
-    """Playwright cookie dicts for one domain from a Firefox cookies DB.
+def read_domain_cookies(
+    db_path: Path, domain_suffixes: tuple[str, ...] = DOMAIN_SUFFIXES
+) -> list[dict]:
+    """Playwright cookie dicts for the given domains from a Firefox cookies DB.
 
     Opens the database immutable and read-only so a running browser cannot
     block or corrupt the read.
     """
     uri = f"file:{db_path}?mode=ro&immutable=1"
+    where = " OR ".join(["host LIKE ?"] * len(domain_suffixes))
+    params = tuple(f"%{suffix}" for suffix in domain_suffixes)
     with sqlite3.connect(uri, uri=True) as conn:
         rows = conn.execute(
             "SELECT host, path, name, value, expiry, isSecure, isHttpOnly "
-            "FROM moz_cookies WHERE host LIKE ?",
-            (f"%{domain_suffix}",),
+            f"FROM moz_cookies WHERE {where}",
+            params,
         ).fetchall()
     cookies = []
     for host, path, name, value, expiry, secure, http_only in rows:
