@@ -22,3 +22,12 @@ def test_headless_and_sse_flags(monkeypatch):
     monkeypatch.setenv("SERVE_HTTPS", "true")
     assert config.headless() is False
     assert config.serve_sse() is True
+
+
+def test_mode_default_and_validation(monkeypatch):
+    monkeypatch.delenv("UC_MODE", raising=False)
+    assert config.mode() == "auto"
+    monkeypatch.setenv("UC_MODE", "banana")
+    assert config.mode() == "auto"
+    monkeypatch.setenv("UC_MODE", "API")
+    assert config.mode() == "api"

@@ -9,6 +9,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from .. import config
+from .services.api import ApiService, choose_route
 from .services.browse import BrowseService
 from .services.cart import CartService
 from .services.checkout import Address, CheckoutService
@@ -32,8 +34,19 @@ class UrbanOrder:
         self.service_select = ServiceSelectService(page, self)
         self.options = OptionsService(page, self)
         self.browse = BrowseService(page, self)
+        self.api = ApiService(page, self)
         self.cart = CartService(page, self)
         self.checkout = CheckoutService(page, self)
+
+        # "api", "ui" or "auto" (API first, UI fallback).
+        self.mode = config.mode()
+
+    def set_mode(self, mode: str) -> str:
+        mode = mode.lower()
+        if mode not in config.MODES:
+            return f"Unknown mode {mode!r}; use one of {', '.join(config.MODES)}."
+        self.mode = mode
+        return f"Order mode set to {mode}."
 
     # -- Delegates ---------------------------------------------------------
 
@@ -86,6 +99,15 @@ class UrbanOrder:
         options: dict[str, str] | None = None,
         quantity: int = 1,
     ) -> str:
+        if self.mode in ("api", "auto") and package:
+            option_name = next(iter(options.values()), "") if options else ""
+            result = await self.api.add_package(package, option_name)
+            route = choose_route(self.mode, result)
+            if route == "done":
+                return "Added to cart via web API."
+            if route == "error":
+                return f"Web API add failed: {result.get('error') or result}."
+            print(f"Web API add failed ({result.get('error') or result}); falling back to UI.")
         return await self.cart.add_to_cart(service_url, package, options, quantity)
 
     async def remove_from_cart(self, item_name: str, quantity: int = 1) -> str:

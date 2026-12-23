@@ -209,6 +209,7 @@ STATE_EXTRACT_JS = """
       duration: price.duration == null ? null : price.duration,
       options: (p.availableVariantOptions || []).map(v => ({
         name: v.lineItemName || '',
+        optionKey: v.optionKey || '',
         variantIds: (v.variants || []).map(x => x.variantId),
       })),
       selected: (p.selectedVariants || []).map(v => {
@@ -220,7 +221,6 @@ STATE_EXTRACT_JS = """
   return { url: location.href, title: document.title, packages };
 }
 """
-
 SERVICE_PAGE_JS = """
 () => {
   const text = document.body.innerText || '';
@@ -250,6 +250,7 @@ class BrowseHit:
 class VariantOption:
     name: str
     variant_ids: tuple[int, ...]
+    option_key: str = ""
 
 
 @dataclass(frozen=True)
@@ -278,6 +279,7 @@ def parse_live_packages(raw: dict | None) -> list[LivePackage]:
                     VariantOption(
                         name=o.get("name") or "",
                         variant_ids=tuple(o.get("variantIds") or ()),
+                        option_key=o.get("optionKey") or "",
                     )
                     for o in p.get("options") or ()
                 ),

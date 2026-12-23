@@ -349,6 +349,16 @@ async def add_selected(name: str) -> str:
     return _lines(out.getvalue(), "Added to cart." if added else "Could not find the Add button.")
 
 
+@mcp.tool()
+async def set_mode(mode: str) -> str:
+    """Switch order actions: 'api' (direct web API), 'ui' (browser clicks) or 'auto' (API with UI fallback)."""
+    await ctx.ensure_started()
+    if ctx.order is None:
+        return SESSION_EXPIRED
+    return ctx.order.set_mode(mode)
+
+
+
 # -- Cart tools -------------------------------------------------------------
 
 

@@ -36,3 +36,11 @@ def cookie_db() -> Path | None:
 
 def import_browser_cookies() -> bool:
     return os.environ.get("UC_COOKIE_IMPORT", "true").lower() == "true"
+
+
+MODES = ("api", "ui", "auto")
+
+
+def mode() -> str:
+    value = os.environ.get("UC_MODE", "auto").lower()
+    return value if value in MODES else "auto"
