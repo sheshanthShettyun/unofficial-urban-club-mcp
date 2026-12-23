@@ -266,6 +266,78 @@ async def match_problem(description: str) -> str:
     return await _live_search_text(description)
 
 
+@mcp.tool()
+async def open_category(name: str) -> str:
+    """Open a category by name from the homepage (e.g. 'electrician', 'plumber', 'carpenter')."""
+    with capture_stdout() as out:
+        order = await _order()
+        if isinstance(order, str):
+            return order
+        url = await order.open_category(name)
+    if not url:
+        return _lines(out.getvalue(), f"No category matched {name!r}.")
+    return _lines(out.getvalue(), f"Opened {url}")
+
+
+@mcp.tool()
+async def click_service_tab(name: str) -> str:
+    """Click a section tab on a service page (e.g. 'Fan', 'Light', 'Wiring')."""
+    with capture_stdout() as out:
+        order = await _order()
+        if isinstance(order, str):
+            return order
+        clicked = await order.click_text(name)
+    return _lines(out.getvalue(), f"Clicked {name!r}." if clicked else f"Could not find {name!r}.")
+
+
+@mcp.tool()
+async def list_packages() -> str:
+    """List the package cards on the current service page."""
+    with capture_stdout() as out:
+        order = await _order()
+        if isinstance(order, str):
+            return order
+        packages = await order.list_packages()
+    if not packages:
+        return _lines(out.getvalue(), "No packages found on this page.")
+    return _lines(out.getvalue(), *[f"- {p}" for p in packages])
+
+
+@mcp.tool()
+async def open_package(name: str) -> str:
+    """Open a package's details sheet and read its options (e.g. 'Fan repair')."""
+    with capture_stdout() as out:
+        order = await _order()
+        if isinstance(order, str):
+            return order
+        data = await order.open_package(name)
+    if not data.get("opened"):
+        return _lines(out.getvalue(), f"Could not open package {name!r}.")
+    return _lines(out.getvalue(), data.get("sheet") or "Sheet opened but empty.")
+
+
+@mcp.tool()
+async def select_option(option: str) -> str:
+    """Select an option chip in the open package sheet (e.g. 'Regular Ceiling Fan')."""
+    with capture_stdout() as out:
+        order = await _order()
+        if isinstance(order, str):
+            return order
+        selected = await order.select_option(option)
+    return _lines(out.getvalue(), "Selected." if selected else f"Could not find {option!r}.")
+
+
+@mcp.tool()
+async def add_selected(name: str) -> str:
+    """Click Add in the open package sheet. Adds to the cart only – never pays."""
+    with capture_stdout() as out:
+        order = await _order()
+        if isinstance(order, str):
+            return order
+        added = await order.add_selected(name)
+    return _lines(out.getvalue(), "Added to cart." if added else "Could not find the Add button.")
+
+
 # -- Cart tools -------------------------------------------------------------
 
 

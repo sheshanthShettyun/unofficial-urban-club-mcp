@@ -79,6 +79,73 @@ SHEET_TEXT_JS = """
 }
 """
 
+CLICK_TEXT_JS = """
+(name) => {
+  const target = name.toLowerCase();
+  const els = [...document.querySelectorAll('[role="button"], button, a[href], div, p, span')]
+    .map(el => ({ el, text: (el.innerText || '').trim().toLowerCase() }))
+    .filter(x => x.text && (x.text === target || x.text.startsWith(target)))
+    .sort((a, b) => a.el.querySelectorAll('*').length - b.el.querySelectorAll('*').length);
+  if (!els.length) return false;
+  els[0].el.click();
+  return true;
+}
+"""
+
+PACKAGE_TEXTS_JS = """
+() => {
+  const out = [];
+  const seen = new Set();
+  for (const el of document.querySelectorAll('div')) {
+    const text = (el.innerText || '').trim().replace(/\\n+/g, ' | ');
+    if (!text.includes('₹') || text.length > 400 || seen.has(text)) continue;
+    if (!/add|view details/i.test(text)) continue;
+    seen.add(text);
+    out.push(text.slice(0, 200));
+  }
+  return out;
+}
+"""
+
+OPEN_PACKAGE_JS = """
+(name) => {
+  const target = name.toLowerCase();
+  const cards = [...document.querySelectorAll('div')]
+    .filter(d => {
+      const t = (d.innerText || '').toLowerCase();
+      return t.includes(target) && t.includes('₹') && t.length < 800
+        && d.querySelector('button, [role="button"]');
+    })
+    .sort((a, b) => a.innerText.length - b.innerText.length);
+  const card = cards[0];
+  if (!card) return false;
+  const view = [...card.querySelectorAll('button, [role="button"]')]
+    .find(b => /view details/i.test(b.innerText || ''));
+  if (!view) return false;
+  view.click();
+  return true;
+}
+"""
+
+ADD_IN_SHEET_JS = """
+(name) => {
+  const target = name.toLowerCase();
+  const holders = [...document.querySelectorAll('div')]
+    .filter(d => {
+      const t = (d.innerText || '').toLowerCase();
+      return t.includes(target) && t.includes('₹') && t.includes('add') && t.length < 2000;
+    })
+    .sort((a, b) => a.innerText.length - b.innerText.length);
+  const sheet = holders[0];
+  if (!sheet) return false;
+  const add = [...sheet.querySelectorAll('[role="button"], button')]
+    .find(b => (b.innerText || '').trim().toLowerCase() === 'add');
+  if (!add) return false;
+  add.click();
+  return true;
+}
+"""
+
 SERVICE_PAGE_JS = """
 () => {
   const text = document.body.innerText || '';
@@ -162,6 +229,61 @@ class BrowseService(BaseService):
         await self.page.wait_for_timeout(1500)
         sheet = await self.page.evaluate(SHEET_TEXT_JS, name)
         return {"clicked": True, "url": self.page.url, "sheet": sheet}
+
+    async def list_services(self) -> list[BrowseHit]:
+        """Anchor-backed services/categories on the current page."""
+        raw = await self.page.evaluate(
+            """() => [...document.querySelectorAll('a[href]')].map(a => ({
+                 text: (a.innerText || '').trim().replace(/\\n+/g, ' | '),
+                 href: a.href,
+               }))"""
+        )
+        hits: list[BrowseHit] = []
+        seen: set[str] = set()
+        for item in raw:
+            name, url = item["text"], item["href"]
+            if not name or not url or url in seen:
+                continue
+            seen.add(url)
+            hits.append(BrowseHit(name=name, url=url))
+        return hits
+
+    async def open_category(self, name: str) -> str:
+        """Navigate to the first anchor whose text or URL matches `name`."""
+        token = name.lower()
+        for hit in await self.list_services():
+            if token in hit.name.lower() or token in hit.url.lower():
+                await self.page.goto(hit.url, wait_until="domcontentloaded", timeout=60000)
+                return self.page.url
+        return ""
+
+    async def click_text(self, name: str) -> bool:
+        """Click the smallest element whose text equals/starts with `name`."""
+        return await self.page.evaluate(CLICK_TEXT_JS, name)
+
+    async def list_packages(self) -> list[str]:
+        """Package cards on the current service page (text only)."""
+        return await self.page.evaluate(PACKAGE_TEXTS_JS)
+
+    async def open_package(self, name: str) -> dict:
+        """Open a package card's details sheet; return its text."""
+        opened = await self.page.evaluate(OPEN_PACKAGE_JS, name)
+        if not opened:
+            return {"opened": False, "sheet": ""}
+        await self.page.wait_for_timeout(1500)
+        sheet = await self.page.evaluate(SHEET_TEXT_JS, name)
+        return {"opened": True, "sheet": sheet}
+
+    async def select_option(self, option: str) -> bool:
+        """Click an option chip (e.g. 'Regular Ceiling Fan') in the open sheet."""
+        return await self.page.evaluate(CLICK_TEXT_JS, option)
+
+    async def add_selected(self, name: str) -> bool:
+        """Click Add inside the open sheet for `name`.
+
+        Never a payment control: 'Add' only puts the service in the cart.
+        """
+        return await self.page.evaluate(ADD_IN_SHEET_JS, name)
 
     async def read_service_page(self, url: str) -> dict:
         await self.page.goto(url, wait_until="domcontentloaded", timeout=60000)

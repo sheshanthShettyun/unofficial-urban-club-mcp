@@ -49,6 +49,24 @@ class UrbanOrder:
     async def open_result(self, name: str) -> dict:
         return await self.browse.open_result(name)
 
+    async def open_category(self, name: str) -> str:
+        return await self.browse.open_category(name)
+
+    async def click_text(self, name: str) -> bool:
+        return await self.browse.click_text(name)
+
+    async def list_packages(self) -> list[str]:
+        return await self.browse.list_packages()
+
+    async def open_package(self, name: str) -> dict:
+        return await self.browse.open_package(name)
+
+    async def select_option(self, option: str) -> bool:
+        return await self.browse.select_option(option)
+
+    async def add_selected(self, name: str) -> bool:
+        return await self.browse.add_selected(name)
+
     async def open_options(self) -> str:
         return await self.service_select.open_options()
 
